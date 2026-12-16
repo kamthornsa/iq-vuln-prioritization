@@ -1,0 +1,14 @@
+spec,outcome,term,weeks,positives,hac_lag,coef,se,lo95,hi95,p
+A primary: gap ~ c_nvd,gap,c_nvd,183,1310,13,-0.1243,0.0738,-0.269,0.0205,0.0924
+B segmented: post + trend + post-trend,gap,post,183,1310,13,0.048,0.0725,-0.0941,0.1901,0.5077
+B segmented: post + trend + post-trend,gap,t,183,1310,13,0.0009,0.0006,-0.0002,0.0021,0.1201
+B segmented: post + trend + post-trend,gap,t_post,183,1310,13,-0.0007,0.0012,-0.0029,0.0016,0.5488
+C: A + linear trend,gap,c_nvd,183,1310,13,-0.0785,0.1528,-0.3779,0.2209,0.6073
+"D: A, post-period weeks only",gap,c_nvd,134,1073,13,-0.0356,0.2354,-0.497,0.4258,0.8798
+"E: A, mirror-only weeks",gap,c_nvd,149,1146,13,-0.089,0.1075,-0.2996,0.1216,0.4076
+"F: A, unweighted",gap,c_nvd,183,1310,13,-0.1475,0.0625,-0.27,-0.0251,0.0182
+"G: A, HAC lag 4",gap,c_nvd,183,1310,4,-0.1243,0.069,-0.2596,0.011,0.0718
+"H: A, HAC lag 26",gap,c_nvd,183,1310,26,-0.1243,0.0689,-0.2593,0.0107,0.0712
+"I: A, budget 1%",gap,c_nvd,183,1310,13,-0.0881,0.0419,-0.1701,-0.006,0.0354
+J: single-source coverage ~ c_nvd,cov_nvd,c_nvd,183,1310,13,0.0225,0.0562,-0.0877,0.1327,0.6891
+K: fallback coverage ~ c_nvd,cov_any,c_nvd,183,1310,13,-0.1018,0.0536,-0.2067,0.0032,0.0574

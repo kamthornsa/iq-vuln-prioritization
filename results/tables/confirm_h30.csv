@@ -1,0 +1,11 @@
+label,H,budget,pos_pairs,pos_unique_cve,measure,value,lo,hi,p_boot_two_sided
+cisa_kev,30,p5,61,29,cov_B1_nvd,0.0328,0.0,0.1091,
+cisa_kev,30,p5,61,29,cov_B1_any,0.2267,0.0876,0.3842,
+cisa_kev,30,p5,61,29,cov_B2_epss,0.2623,0.1111,0.4386,
+cisa_kev,30,p5,61,29,diff_any_minus_nvd,0.1939,0.026,0.3669,0.0246
+cisa_kev,30,p5,61,29,diff_epss_minus_any,0.0356,-0.1521,0.2296,0.701
+cisa_kev,30,p1,61,29,cov_B1_nvd,0.0328,0.0,0.1091,
+cisa_kev,30,p1,61,29,cov_B1_any,0.0984,0.0,0.2308,
+cisa_kev,30,p1,61,29,cov_B2_epss,0.1148,0.0167,0.2353,
+cisa_kev,30,p1,61,29,diff_any_minus_nvd,0.0656,-0.0638,0.2143,0.4104
+cisa_kev,30,p1,61,29,diff_epss_minus_any,0.0164,-0.1379,0.1695,0.9366
