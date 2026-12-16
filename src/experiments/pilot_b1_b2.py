@@ -1,20 +1,19 @@
-"""Pilot ขั้นที่ 3: coverage, efficiency และ regret ของ B1 (CVSS) และ B2 (EPSS)
+"""Pilot step 3 (pilot phase; not used for the results in the article): coverage, efficiency and regret of B1 (CVSS) and B2 (EPSS).
 
-นิยามตามกรอบวิจัยหัวข้อ 5 และ decision log D5, D9, D10
-  V_t      : CVE ที่ NVD published ใน (t - W, t] และยังไม่อยู่ใน KEV ณ t
-  y_v(t,H) : 1 เมื่อ v เข้า KEV ในช่วง (t, t + H]
-  นโยบาย   : จัดอันดับตามคะแนน เลือก k อันดับแรก; ไม่มีคะแนน = ไม่ถูกเลือก; คะแนนเท่ากัน = ค่าคาดหวังของการสุ่มในกลุ่ม
-    B1_nvd      CVSS v3 จาก NVD ณ t
-    B1_any      CVSS v3 จาก NVD ถ้ามี ไม่เช่นนั้นใช้แหล่งอื่นใน record NVD ณ t
-    B1_nvd_ref  เหมือน B1_nvd แต่ใช้คะแนนตามสถานะ NVD ล่าสุด (I* มองย้อนหลัง เป็นเส้นอ้างอิง ไม่ใช่นโยบายที่ทำได้จริง)
-    B1_any_ref  เหมือน B1_any แต่ใช้คะแนนตามสถานะล่าสุด
-    B2_epss     EPSS ณ t
-    random      ค่าคาดหวังของการสุ่มเลือก k รายการ
+  V_t      : CVEs published by the NVD in (t - W, t] and not yet in KEV at t
+  y_v(t,H) : 1 if v is added to KEV in (t, t + H]
+  policies : rank by score and select the top k; no score = not selected; tied scores = expectation of a random draw within the tie
+    B1_nvd      CVSS v3 from the NVD at t
+    B1_any      CVSS v3 from the NVD if present, otherwise from another source in the NVD record at t
+    B1_nvd_ref  as B1_nvd, with the score at the latest NVD state (hindsight reference, not a feasible policy)
+    B1_any_ref  as B1_any, with the score at the latest state
+    B2_epss     EPSS at t
+    random      expectation of selecting k records at random
   regret   : R = C(B1_x_ref) - C(B1_x)
-  ช่วงความเชื่อมั่น 95%: block bootstrap ตามสัปดาห์
-ผล: results/tables/pilot_b1_b2.csv
+  95% intervals: block bootstrap over weeks
+Output: results/tables/pilot_b1_b2.csv
 
-ใช้: python3 src/experiments/pilot_b1_b2.py --split 2024-02-15 --boot 2000 --seed 20261214
+Usage: python3 src/experiments/pilot_b1_b2.py --split 2024-02-15 --boot 2000 --seed 20261214
 """
 import argparse, csv, gzip, json, pathlib, random, re, datetime as dt
 
@@ -31,7 +30,7 @@ fl = lambda s: float(s) if s else None
 POL = ["B1_nvd", "B1_any", "B1_nvd_ref", "B1_any_ref", "B2_epss", "random"]
 
 def exp_hits(items, k):
-    """items: [(score, y)] เฉพาะที่มีคะแนน -> (ค่าคาดหวังของ hit ใน top-k, จำนวนที่เลือก)"""
+    """items: [(score, y)] for scored records only -> (expected hits in the top k, number selected)"""
     groups = {}
     for s, y in items:
         g = groups.setdefault(s, [0, 0]); g[0] += 1; g[1] += y
@@ -42,7 +41,7 @@ def exp_hits(items, k):
         take = min(n, left); hits += p * take / n; left -= take
     return hits, k - left
 
-weeks = []   # ต่อสัปดาห์: {(pol,H,k): (hits, selected)}, pos[H], n, pos_noscore
+weeks = []   # per week: {(pol,H,k): (hits, selected)}, pos[H], n, pos_noscore
 for f in sorted((ROOT / "data/interim/nvd_states").glob("*.csv")):
     t = dt.date.fromisoformat(f.stem)
     with gzip.open(ROOT / f"data/raw/epss/epss_scores-{t}.csv.gz", "rt") as g:

@@ -1,9 +1,9 @@
-"""Pilot รุ่น 2 ขั้น B: coverage, regret และผลต่างระหว่างนโยบาย พร้อมช่วงความเชื่อมั่นจาก cluster bootstrap ระดับ CVE
+"""Pilot version 2, step B (pilot phase; not used for the results in the article): coverage, regret and differences between policies, with intervals from a cluster bootstrap over CVEs.
 
-อินพุต: data/interim/pilot_v2_pairs.csv (จาก pilot_v2_build.py)
-ช่วงเวลา: pre (< split), y2024 (split ถึงสิ้นปี 2024), y2025, y2026, post (ตั้งแต่ split ทั้งหมด)
-ผล: results/tables/pilot_v2_policies.csv
-ใช้: python3 src/experiments/pilot_v2_stats.py --split 2024-02-15 --boot 2000 --seed 20261214
+Input:   data/interim/pilot_v2_pairs.csv (from pilot_v2_build.py)
+Periods: pre (< split), y2024 (split to end of 2024), y2025, y2026, post (everything from the split)
+Output:  results/tables/pilot_v2_policies.csv
+Usage:   python3 src/experiments/pilot_v2_stats.py --split 2024-02-15 --boot 2000 --seed 20261214
 """
 import argparse, collections, csv, pathlib, random
 ROOT = pathlib.Path(__file__).resolve().parents[2]

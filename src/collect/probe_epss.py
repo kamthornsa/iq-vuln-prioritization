@@ -1,12 +1,12 @@
-"""Feasibility probe 02: EPSS ย้อนหลัง และการเชื่อมกับ KEV ที่ snapshot เดียว
+"""Feasibility probe 02 (pilot phase; not used for the results in the article): EPSS history and its link to KEV at one snapshot.
 
-ตรวจ (1) schema และรุ่น model ของไฟล์ EPSS รายวันใน data/raw/epss/
-     (2) ที่ snapshot t เดียว: CVE ที่ถูกเพิ่มเข้า KEV ภายใน H วันหลัง t มีกี่รายการ
-         อยู่ใน V_t (มีในไฟล์ EPSS ณ t และยังไม่อยู่ใน KEV) กี่รายการ และ EPSS ณ t จัดอันดับไว้ที่ใด
-ค่า H และ k ในสคริปต์นี้เป็นค่าสำรวจที่ส่งผ่าน argument ไม่ใช่ค่าของการทดลองจริง (config ยังเป็น null)
-ผลเขียนลง results/tables/probe02_*.csv
+Checks (1) the schema and model version of the daily EPSS files in data/raw/epss/;
+       (2) at a single snapshot t: how many CVEs were added to KEV within H days after t, how many of them are in V_t
+           (present in the EPSS file at t and not yet in KEV), and where EPSS at t ranked them.
+H and k are exploratory values passed as arguments, not the parameters of the study.
+Output: results/tables/probe02_*.csv
 
-ใช้: python3 src/collect/probe_epss.py 2023-11-01 --H 30 90 180 --k 100 1000 10000
+Usage: python3 src/collect/probe_epss.py 2023-11-01 --H 30 90 180 --k 100 1000 10000
 """
 import argparse, csv, datetime as dt, glob, gzip, json, pathlib
 
@@ -42,7 +42,7 @@ t = dt.date.fromisoformat(a.snapshot)
 _, _, epss = load(ROOT / f"data/raw/epss/epss_scores-{a.snapshot}.csv.gz")
 kev = {v["cveID"]: dt.date.fromisoformat(v["dateAdded"])
        for v in json.load(open(ROOT / "data/raw/kev/known_exploited_vulnerabilities.json", encoding="utf-8"))["vulnerabilities"]}
-V = {c: s for c, s in epss.items() if not (c in kev and kev[c] <= t)}   # ยังไม่อยู่ใน KEV ณ t
+V = {c: s for c, s in epss.items() if not (c in kev and kev[c] <= t)}   # not yet in KEV at t
 ranked = sorted(V, key=V.get, reverse=True)
 rank = {c: i + 1 for i, c in enumerate(ranked)}
 

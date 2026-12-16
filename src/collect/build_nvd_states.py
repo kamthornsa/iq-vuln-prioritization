@@ -1,15 +1,15 @@
-"""สร้างสถานะ record NVD ตามที่ปรากฏจริง ณ snapshot รายสัปดาห์ (รุ่น 2)
+"""Build NVD record states as they actually appeared at each weekly snapshot.
 
-แหล่ง: ประวัติ git ของ mirror fkie-cad/nvd-json-data-feeds (tag รายวัน) แบบ partial clone ไม่ checkout ไฟล์
-วิธี (ต่อ snapshot t):
-  1. tag_t = tag แรกของวัน t (ไม่มีใช้ tag ล่าสุดก่อนหน้า), tag_lo = tag ของวัน t - (W + 1) วัน
-  2. ไฟล์ CVE ที่อยู่ใน tree ของ tag_t แต่ไม่อยู่ใน tag_lo = record ที่เข้ามาในช่วงนั้น ทุกปีของรหัส CVE
-  3. ดึงเฉพาะ blob ที่ยังไม่มี แล้วอ่านเนื้อหา ณ tag_t เก็บเฉพาะ record ที่ published อยู่ใน (t - W, t]
-  record สถานะ Rejected ยังเก็บไว้ (คอลัมน์ vuln_status) ให้ขั้นวิเคราะห์เป็นผู้ตัดออก
-  --reference: อ่านสถานะล่าสุด (tag ล่าสุด) ของ CVE ทุกรายการที่อยู่ใน snapshot ใดก็ตาม -> nvd_reference_v2.csv
-ผล: data/interim/nvd_states_v2/<t>.csv (ทำต่อจากเดิมได้)
+Source: git history of the mirror fkie-cad/nvd-json-data-feeds (one tag per day), as a partial clone without checkout.
+Method, for snapshot t:
+  1. tag_t = first tag of day t (if none, the latest earlier tag); tag_lo = tag of day t - (W + 1) days.
+  2. CVE files in the tree of tag_t but not in tag_lo are the records that entered in the window, whatever the year in the CVE identifier.
+  3. Fetch only the blobs not yet present, read their content at tag_t, and keep records whose publication date lies in (t - W, t].
+  Records in Rejected status are kept (column vuln_status); the analysis scripts exclude them.
+  --reference: read the latest state (latest tag) of every CVE that appears in any snapshot -> nvd_reference_v2.csv
+Output: data/interim/nvd_states_v2/<t>.csv (resumable)
 
-ใช้: python3 src/collect/build_nvd_states.py <work folder> [จำนวน snapshot ต่อการรัน | --reference]
+Usage: python3 src/collect/build_nvd_states.py <work folder> [snapshots per run | --reference]
 """
 import csv, json, pathlib, subprocess, sys, datetime as dt, re, time
 
@@ -38,7 +38,7 @@ def tag_for(day):
     if t not in local_tags:
         git("fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", "tag", t); local_tags.add(t)
     return t
-def tree(tag):   # {path: blob sha} เฉพาะไฟล์ CVE
+def tree(tag):   # {path: blob sha}, CVE files only
     out = {}
     for l in git("ls-tree", "-r", tag).splitlines():
         meta, path = l.split("\t")

@@ -1,4 +1,4 @@
-"""Figures 1 and 2 of the manuscript, to the artwork guidelines of the target journal
+"""Figures 1 to 3 of the article, to the artwork guidelines of the target journal
 (Springer): 174 mm wide, lettering 8 pt or larger, sans serif, no title or caption inside the artwork.
 
 Usage: python src/experiments/make_figures.py [output_dir]

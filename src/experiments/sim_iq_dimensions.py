@@ -1,16 +1,16 @@
-"""Simulation ย่อย 01: ลดคุณภาพสารสนเทศทีละมิติ แล้ววัดผลต่อนโยบายคะแนนเดียว (ทดสอบ P1 และ P3 ของกรอบวิจัยฉบับที่ 2)
+"""Simulation 01 (pilot phase; not used for the results in the article): degrade information quality one dimension at a time and measure the effect on a single-score policy.
 
-โลกอ้างอิง ("ข้อมูลครบ"): คะแนน CVSS ตามสถานะ NVD ล่าสุด (NVD ถ้ามี ไม่เช่นนั้น CNA แล้ว CISA ADP) = S*
-นโยบาย: จัดอันดับ V_t ด้วยคะแนน แล้วเลือก k อันดับแรก (กฎเดียวกับ pilot_v2_build.py; D5, D9, D10, D12)
-การลดคุณภาพ (ทีละมิติ บน S*):
-  completeness  สัดส่วน q ของ CVE ไม่มีคะแนน (สุ่มระดับ CVE คงที่ทุกสัปดาห์ภายใน replicate; MCAR)
-  timeliness    คะแนนปรากฏหลังเผยแพร่ d วัน (CVE อายุ < d ยังไม่มีคะแนน); q = สัดส่วนของรายการใน V_t ที่ได้รับผล
-  consistency   สัดส่วน q ของ CVE ได้คะแนนที่คลาดเคลื่อน โดยบวกส่วนต่าง (CNA - NVD) ที่สุ่มจากส่วนต่างจริงที่ไม่เป็นศูนย์
-ตัววัด: coverage ของคู่บวก (t, v) ที่ H จาก --H; regret = C(S*) - C(ลดคุณภาพ); regret สัมพัทธ์ = regret / C(S*)
-ความไม่แน่นอน: ค่าเฉลี่ยจาก --reps replicate (ช่วง 2.5 ถึง 97.5 ของ replicate) และ cluster bootstrap ระดับ CVE บนค่าเฉลี่ยของ replicate
-ผล: <out>/sim01_levels.csv, sim01_contrasts.csv
+Reference world ("complete data"): CVSS score at the latest NVD state (NVD if present, otherwise CNA, then CISA ADP) = S*
+Policy: rank V_t by the score and select the top k (rules of pilot_v2_build.py).
+Degradation (one dimension at a time, applied to S*):
+  completeness  a share q of CVEs has no score (drawn per CVE, fixed across weeks within a replicate; MCAR)
+  timeliness    the score appears d days after publication (CVEs younger than d have none); q = share of V_t affected
+  consistency   a share q of CVEs gets a perturbed score: a (CNA - NVD) difference drawn from the observed non-zero differences is added
+Metric: coverage of positive pairs (t, v) at the horizons in --H; regret = C(S*) - C(degraded); relative regret = regret / C(S*)
+Uncertainty: mean over --reps replicates (2.5 to 97.5 percentile of replicates), and a cluster bootstrap over CVEs on the replicate means
+Output: <out>/sim01_levels.csv, sim01_contrasts.csv
 
-ใช้: python3 src/experiments/sim_iq_dimensions.py --H 90 --reps 100 --boot 2000 --seed 20261214 --pct 1 5
+Usage: python3 src/experiments/sim_iq_dimensions.py --H 90 --reps 100 --boot 2000 --seed 20261214 --pct 1 5
 """
 import argparse, collections, csv, json, pathlib, re, datetime as dt
 import numpy as np
@@ -39,10 +39,10 @@ for r in csv.DictReader(open(DATA / "interim/nvd_reference_v2.csv", encoding="ut
     ref[r["cve"]] = first(nvd, cna, adp)
     if nvd is not None and cna is not None and cna != nvd: pool.append(cna - nvd)
 pool = np.array(pool); POOL_MEAN = float(pool.mean())
-if a.center_noise: pool = pool - POOL_MEAN      # sensitivity: ตัดอคติเฉลี่ยของส่วนต่างออก เหลือเฉพาะการกระจาย
+if a.center_noise: pool = pool - POOL_MEAN      # sensitivity: remove the mean bias of the differences and keep their spread
 cve_ix = {c: i for i, c in enumerate(sorted(ref))}; NC = len(cve_ix)
 
-snaps = []        # ต่อ snapshot: ดัชนี CVE, คะแนน S*, อายุ, ตำแหน่งของคู่บวก
+snaps = []        # per snapshot: CVE indices, S* scores, ages, positions of positive pairs
 for f in sorted((DATA / "interim/nvd_states_v2").glob("*.csv")):
     t = dt.date.fromisoformat(f.stem); ix, sc, age, pos = [], [], [], []
     for r in csv.DictReader(open(f, encoding="utf-8")):
@@ -56,7 +56,7 @@ pair_cve = np.concatenate([s["ix"][s["pos"]] for s in snaps]); NP = len(pair_cve
 n_entries = sum(len(s["ix"]) for s in snaps)
 
 def incl(s, pos, n):
-    """ความน่าจะเป็นที่คู่บวกแต่ละคู่อยู่ใน k อันดับแรก สำหรับทุก k ใน KL (คะแนนเท่ากันสุ่ม, nan = ไม่ถูกเลือก)"""
+    """probability that each positive pair is in the top k, for every k in KL (ties broken at random, nan = not selected)"""
     v = np.sort(s[~np.isnan(s)]); sp = s[pos]; ok = ~np.isnan(sp)
     lo = np.searchsorted(v, sp, "left"); hi = np.searchsorted(v, sp, "right")
     above = len(v) - hi; ties = np.maximum(hi - lo, 1)
@@ -72,7 +72,7 @@ full = run(lambda s: s["s"])
 rng = np.random.default_rng(a.seed)
 q_delay = {d: sum(int((s["age"] < d).sum()) for s in snaps) / n_entries for d in a.delays}
 q_comp = sorted(set(a.q) | {round(v, 4) for v in q_delay.values()})
-res = {}          # (มิติ, ระดับ) -> (q, ค่าเฉลี่ยของ replicate ต่อคู่ [NP x K], coverage ราย replicate [reps x K])
+res = {}          # (dimension, level) -> (q, replicate mean per pair [NP x K], coverage per replicate [reps x K])
 for d in a.delays:
     m = run(lambda s, d=d: np.where(s["age"] < d, np.nan, s["s"])); res[("timeliness", f"d{d}")] = (q_delay[d], m, m.mean(0)[None, :])
 for dim, levels in (("completeness", q_comp), ("consistency", a.q)):
@@ -92,7 +92,7 @@ ids = np.unique(pair_cve, return_inverse=True)[1]; M = ids.max() + 1
 cnt = np.bincount(ids, minlength=M).astype(float)
 brng = np.random.default_rng(a.seed + 1); BI = brng.integers(0, M, size=(a.boot, M)); den = cnt[BI].sum(1)
 csum = lambda x: np.bincount(ids, weights=x, minlength=M)
-def boot(x):      # ช่วงความเชื่อมั่นของค่าเฉลี่ยของ x ต่อคู่
+def boot(x):      # interval for the mean of x over pairs
     v = csum(x)[BI].sum(1) / den; return round(float(np.quantile(v, .025)), 4), round(float(np.quantile(v, .975)), 4)
 def boot_ratio(num, dn):
     v = csum(num)[BI].sum(1) / np.maximum(csum(dn)[BI].sum(1), 1e-12); return round(float(np.quantile(v, .025)), 4), round(float(np.quantile(v, .975)), 4)
@@ -110,16 +110,16 @@ with open(OUT / "sim01_levels.csv", "w", newline="", encoding="utf-8") as f:
                         round(float(np.quantile(mc, .025)), 4), round(float(np.quantile(mc, .975)), 4)])
 with open(OUT / "sim01_contrasts.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f); w.writerow(["contrast", "q_affected", "k", "value", "lo", "hi"])
-    for q in a.q:     # P1: completeness ลบ consistency ที่สัดส่วนที่ได้รับผลเท่ากัน
+    for q in a.q:     # completeness minus consistency at the same affected share
         for j, kl in enumerate(KL):
             d = res[("consistency", f"q{q:g}")][1][:, j] - res[("completeness", f"q{q:g}")][1][:, j]
             w.writerow(["P1: regret(completeness) - regret(consistency)", q, kl, round(d.mean(), 4), *boot(d)])
-    for dl in a.delays:   # timeliness ลบ completeness ที่สัดส่วนที่ได้รับผลเท่ากัน
+    for dl in a.delays:   # timeliness minus completeness at the same affected share
         q = round(q_delay[dl], 4)
         for j, kl in enumerate(KL):
             d = res[("completeness", f"q{q:g}")][1][:, j] - res[("timeliness", f"d{dl}")][1][:, j]
             w.writerow([f"regret(timeliness d{dl}) - regret(completeness, same q)", q, kl, round(d.mean(), 4), *boot(d)])
-    js, jl = KL.index("k100"), KL.index("k1000")   # P3: regret สัมพัทธ์ของ timeliness ที่ k เล็ก ลบ k ใหญ่
+    js, jl = KL.index("k100"), KL.index("k1000")   # relative regret of timeliness at small k minus large k
     for dl in a.delays:
         m = res[("timeliness", f"d{dl}")][1]
         ds, dlg = full[:, js] - m[:, js], full[:, jl] - m[:, jl]

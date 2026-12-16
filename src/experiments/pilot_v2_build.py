@@ -1,16 +1,17 @@
-"""Pilot รุ่น 2 ขั้น A: มิติ IQ ราย snapshot และความน่าจะเป็นที่ label บวกแต่ละคู่ (t, v) ถูกเลือกโดยแต่ละนโยบาย
+"""Pilot version 2, step A (pilot phase; not used for the results in the article): information-quality dimensions per snapshot, and the probability that each positive pair (t, v) is selected by each policy.
 
-อินพุต: data/interim/nvd_states_v2, nvd_reference_v2.csv, data/raw/epss, data/raw/kev
-กฎ (decision log D5, D9, D10, D12):
-  V_t = record ที่ published ใน (t - W, t], ไม่ใช่สถานะ Rejected ณ t, ยังไม่อยู่ใน KEV ณ t
-  คะแนนต่อแหล่ง = CVSS v3 ถ้ามี ไม่เช่นนั้น v4;  แหล่ง: NVD, CNA (แหล่งอื่นที่ไม่ใช่ NVD และ CISA ADP), ADP (CISA ADP)
-  B1_nvd = คะแนน NVD;  B1_any = NVD -> CNA -> ADP;
-  B1_cal = เหมือน B1_any แต่ปรับคะแนน CNA/ADP ด้วยส่วนต่างเฉลี่ย (NVD - แหล่ง) รายแหล่ง ที่ประมาณจาก snapshot ก่อนหน้า t เท่านั้น
-           (CVE ละหนึ่งค่า ใช้ค่าล่าสุด; แหล่งที่มีน้อยกว่า --min-n ใช้ส่วนต่างเฉลี่ยรวม) เป็นการทดสอบย่อยของทางเลือกที่ 2 (D13)  *_ref = กฎเดียวกันบนสถานะล่าสุด (I*);  B2_epss = EPSS ณ t
-  เลือก k อันดับแรก ไม่มีคะแนน = ไม่ถูกเลือก คะแนนเท่ากัน = ค่าคาดหวังของการสุ่มในกลุ่ม
-  k: ค่าคงที่จาก config และค่าสัดส่วนของ |V_t| จาก --pct (ค่าสำรวจ)
-ผล: results/tables/pilot_v2_iq_weekly.csv, data/interim/pilot_v2_pairs.csv
-ใช้: python3 src/experiments/pilot_v2_build.py --pct 0.5 1 2 5 10
+Input: data/interim/nvd_states_v2, nvd_reference_v2.csv, data/raw/epss, data/raw/kev
+Rules:
+  V_t = records published in (t - W, t], not Rejected at t, not yet in KEV at t
+  score per source = CVSS v3 if present, otherwise v4;  sources: NVD, CNA (any source other than the NVD and CISA ADP), ADP (CISA ADP)
+  B1_nvd = NVD score;  B1_any = NVD -> CNA -> ADP
+  B1_cal = as B1_any, with CNA/ADP scores shifted by the mean difference (NVD - source) per source, estimated from snapshots before t only
+           (one value per CVE, the latest; sources with fewer than --min-n CVEs use the pooled mean difference)
+  *_ref  = the same rules on the latest state (hindsight);  B2_epss = EPSS at t
+  select the top k; no score = not selected; tied scores = expectation of a random draw within the tie
+  k: fixed values from the config and shares of |V_t| from --pct (exploratory)
+Output: results/tables/pilot_v2_iq_weekly.csv, data/interim/pilot_v2_pairs.csv
+Usage:  python3 src/experiments/pilot_v2_build.py --pct 0.5 1 2 5 10
 """
 import argparse, collections, csv, gzip, json, pathlib, re, datetime as dt
 
@@ -32,7 +33,7 @@ band = lambda s: "C" if s >= 9 else "H" if s >= 7 else "M" if s >= 4 else "L"
 sh = lambda xs: round(sum(xs) / len(xs), 4) if xs else ""
 POL = ["B1_nvd", "B1_any", "B1_cal", "B1_nvd_ref", "B1_any_ref", "B2_epss"]
 ADP = "134c704f-9b21-4f2e-91b3-4a467353bcc0"
-hist = collections.defaultdict(dict)   # แหล่ง -> {cve: NVD - คะแนนของแหล่ง} จาก snapshot ก่อนหน้า
+hist = collections.defaultdict(dict)   # source -> {cve: NVD score - source score} from earlier snapshots
 cal_log = []
 
 iq_rows = []
@@ -84,7 +85,7 @@ for f in sorted((ROOT / "data/interim/nvd_states_v2").glob("*.csv")):
                 s = sc[p][c]; cnt, above = info[p]
                 pw.writerow([t, c, H, age[c], n, model, p, int(s is not None)] +
                             [0.0 if s is None else round(max(0.0, min(1.0, (kval[kl] - above[s]) / cnt[s])), 6) for kl in KL])
-    for r in allr:   # อัปเดตประวัติหลังตัดสินใจรอบ t แล้ว (ใช้ได้ตั้งแต่รอบถัดไป)
+    for r in allr:   # update the history after the decision at t (available from the next round)
         nvd, cna, adp = scores(r)
         if nvd is not None and cna is not None: hist[r["cna_source"]][r["cve"]] = nvd - cna
         if nvd is not None and adp is not None: hist[ADP][r["cve"]] = nvd - adp

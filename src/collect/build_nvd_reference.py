@@ -1,8 +1,9 @@
-"""สารสนเทศอ้างอิง I* (มองย้อนหลัง): CVSS v3 ของ CVE-2023 และ CVE-2024 ตามสถานะ NVD ล่าสุด
+"""Reference (hindsight) scores, first version: CVSS v3 of CVE-2023 and CVE-2024 records at the latest NVD state.
 
-ใช้ tag ล่าสุดของ mirror fkie-cad ใน repo ทำงานเดียวกับ build_nvd_states.py
-ผล: data/interim/nvd_reference.csv (cve, ref_tag, nvd_cvss3, other_cvss3, vuln_status)
-ใช้: python3 src/collect/build_nvd_reference.py <โฟลเดอร์ทำงาน>
+Superseded by `build_nvd_states.py --reference`, which covers every CVE year and separates publishers; kept for the pilot scripts.
+Uses the latest tag of the fkie-cad mirror in the same working clone as build_nvd_states.py.
+Output: data/interim/nvd_reference.csv (cve, ref_tag, nvd_cvss3, other_cvss3, vuln_status)
+Usage:  python3 src/collect/build_nvd_reference.py <work folder>
 """
 import csv, json, pathlib, subprocess, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]; WORK = pathlib.Path(sys.argv[1]); repo = WORK / "nvd"

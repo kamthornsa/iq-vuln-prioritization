@@ -1,11 +1,12 @@
-"""Pilot ขั้นที่ 2: วัดมิติ IQ ราย snapshot จากสถานะ NVD (data/interim/nvd_states) + EPSS + KEV
+"""Pilot step 2 (pilot phase; superseded by pilot_v3_preext.py): information-quality dimensions per snapshot from NVD states, EPSS and KEV.
 
-ต่อ snapshot t รายงาน:
-  c  : สัดส่วนของ V_t ที่มี CVSS v3 อย่างน้อยหนึ่งแหล่ง / จาก NVD / มี CWE / มี CPE / มี EPSS
-  τ  : c ของ CVSS แยกตามอายุ CVE (0-7, 8-30, 31-90 วัน) ใช้แทน timeliness ในข้อมูลแบบ panel รายสัปดาห์
-  δ  : ในกลุ่มที่มี CVSS v3 ทั้งจาก NVD และแหล่งอื่น สัดส่วนที่คะแนนต่างกัน, ต่างกันข้าม severity band, และส่วนต่างสัมบูรณ์เฉลี่ย
-  label: จำนวน CVE ใน V_t ที่เข้า KEV หลัง t (นับทุกช่วงเวลา และภายใน 30 วัน เป็นค่าสำรวจ)
-ผล: results/tables/pilot_iq_weekly.csv และ pilot_label_counts.csv
+Per snapshot t:
+  completeness : share of V_t with a CVSS v3 score from any source / from the NVD / with CWE / with CPE / with EPSS
+  timeliness   : completeness of CVSS by record age (0-7, 8-30, 31-90 days), a proxy in a weekly panel
+  consistency  : among records with CVSS v3 from both the NVD and another source, share whose scores differ,
+                 share differing across severity bands, and mean absolute difference
+  label        : number of CVEs in V_t added to KEV after t (at any time, and within 30 days; exploratory)
+Output: results/tables/pilot_iq_weekly.csv and pilot_label_counts.csv
 """
 import csv, gzip, json, pathlib, datetime as dt
 
@@ -18,7 +19,7 @@ out_rows, pos_all = [], {}
 for f in sorted((ROOT / "data/interim/nvd_states").glob("*.csv")):
     t = dt.date.fromisoformat(f.stem)
     ep = ROOT / f"data/raw/epss/epss_scores-{t}.csv.gz"
-    epss = None   # None = ยังไม่มีไฟล์ EPSS ของ snapshot นี้ (ช่อง c_epss จะว่าง)
+    epss = None   # None = no EPSS file for this snapshot yet (c_epss is left empty)
     if ep.exists():
         with gzip.open(ep, "rt") as g:
             epss = {l.split(",")[0] for l in g if l.startswith("CVE-")}

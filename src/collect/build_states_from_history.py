@@ -1,14 +1,14 @@
-"""สร้างสถานะ NVD ราย snapshot จาก NVD change history สำหรับช่วงที่ mirror บน GitHub ย้อนไปไม่ถึง
+"""Rebuild NVD record states per snapshot from the NVD change history, for the weeks the GitHub mirror does not reach.
 
-อินพุต  data/raw/nvd_history/*.json      (เหตุการณ์ จาก fetch_nvd_history_sample.ps1)
-        data/interim/nvd_base_ext.csv    (รายชื่อ CVE วันเผยแพร่ คะแนน CNA ณ 2023-11-01 จาก build_nvd_base_ext.py)
-เอาต์พุต data/interim/nvd_states_hist/<t>.csv  คอลัมน์เดียวกับ nvd_states_v2
+Input   data/raw/nvd_history/*.json      (change events, from fetch_nvd_history_sample.ps1)
+        data/interim/nvd_base_ext.csv    (CVE list, publication dates and CNA scores as of 2023-11-01, from build_nvd_base_ext.py)
+Output  data/interim/nvd_states_hist/<t>.csv  with the columns of nvd_states_v2
 
-time-valid:   คะแนน NVD (คำนวณจาก vector ของเหตุการณ์ที่เกิดไม่เกินเวลา snapshot), สถานะ Rejected, has_cwe, has_cpe
-ไม่ time-valid: คะแนน CNA ใช้ค่า ณ 2023-11-01 (history ก่อน 2023-11-07 ไม่บันทึก) ดู docs/feasibility-check-05.md
-ไม่มี:        คะแนน CISA ADP (ยังไม่มีในช่วงนี้), last_modified; vuln_status มีเพียง Rejected / Analyzed / Awaiting Analysis
+Time-valid:     NVD score (computed from the vector of events dated no later than the snapshot), Rejected status, has_cwe, has_cpe
+Not time-valid: CNA score, taken as of 2023-11-01 because the history before 2023-11-07 does not log it
+Absent:         CISA ADP score (did not exist in this period), last_modified; vuln_status is only Rejected / Analyzed / Awaiting Analysis
 
-ใช้:  python3 src/collect/build_states_from_history.py --start 2023-03-08 --end 2023-10-25
+Usage:  python3 src/collect/build_states_from_history.py --start 2023-03-08 --end 2023-10-25
 """
 import argparse, csv, json, glob, pathlib, datetime as dt, bisect
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -23,7 +23,7 @@ WT = dict(AV=dict(N=.85, A=.62, L=.55, P=.2), AC=dict(L=.77, H=.44), UI=dict(N=.
 def roundup(x):
     i = round(x * 100000)
     return i / 100000 if i % 10000 == 0 else (i // 10000 + 1) / 10
-def base_score(vec):                                   # CVSS v3.x base score ตามสูตรของ FIRST (ปัดแบบ v3.1)
+def base_score(vec):                                   # CVSS v3.x base score by the FIRST formula (v3.1 rounding)
     m = dict(p.split(":") for p in vec.split("/") if ":" in p and not p.startswith("CVSS"))
     sc = m["S"] == "C"; pr = dict(N=.85, L=.68 if sc else .62, H=.5 if sc else .27)[m["PR"]]
     iss = 1 - (1 - WT["C"][m["C"]]) * (1 - WT["I"][m["I"]]) * (1 - WT["A"][m["A"]])
@@ -32,7 +32,7 @@ def base_score(vec):                                   # CVSS v3.x base score �
     if imp <= 0: return 0.0
     return roundup(min(1.08 * (imp + ex), 10)) if sc else roundup(min(imp + ex, 10))
 
-# เหตุการณ์ต่อ CVE เรียงตามเวลา: (เวลา, ชนิด, ค่า)
+# events per CVE in time order: (time, kind, value)
 ev, seen = {}, set()
 for f in sorted(glob.glob(str(ROOT / "data/raw/nvd_history/*.json"))):
     for c in json.load(open(f, encoding="utf-8-sig"))["cveChanges"]:
@@ -55,9 +55,9 @@ base = list(csv.DictReader(open(ROOT / "data/interim/nvd_base_ext.csv", encoding
 out = ROOT / a.out; out.mkdir(parents=True, exist_ok=True)
 t, end = dt.date.fromisoformat(a.start), dt.date.fromisoformat(a.end)
 while t <= end:
-    # เวลาของ tag รายวันใน mirror: 00:00:13 UTC ช่วงเวลาออมแสงของยุโรป, 01:00:13 UTC นอกช่วงนั้น (สังเกตจากชื่อ tag)
+    # time of the daily tag in the mirror: 00:00:13 UTC during European summer time, 01:00:13 UTC otherwise (read off the tag names)
     T = f"{t}T01:00:13" if t >= dt.date(2023, 10, 29) or t < dt.date(2023, 3, 26) else f"{t}T00:00:13"
-    assert (t - dt.timedelta(days=a.W)).isoformat() >= lo_ev[:10], "change history ไม่ครอบคลุมช่วงต้นของหน้าต่างนี้"
+    assert (t - dt.timedelta(days=a.W)).isoformat() >= lo_ev[:10], "the change history does not cover the start of this window"
     rows = []
     for r in base:
         pub = dt.date.fromisoformat(r["published"])

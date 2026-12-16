@@ -1,13 +1,12 @@
-"""Probe 05: EPSS ขยับเมื่อ NVD วิเคราะห์ CVE เสร็จหรือไม่ (เทียบภายในสัปดาห์เดียวกัน อายุเท่ากัน)
+"""Probe 05 (pilot phase; not used for the results in the article): does EPSS move when the NVD finishes analysing a CVE (same week, same age)?
 
-คำถาม: การลดลงของ EPSS ในกลุ่ม CVE ที่พึ่ง NVD (pilot-09) มาจากการที่ EPSS พึ่งข้อมูลที่ NVD เติมหรือไม่
-หน่วย:  CVE ใน V_t ที่ยังไม่มีคะแนน NVD ณ snapshot t และมี EPSS ทั้งที่ t และ t + lag
-event:  ได้คะแนน NVD ในช่วง (t, t + 7]        เปรียบเทียบ: ยังไม่ได้คะแนน ณ t + 7
-ผลลัพธ์: การเปลี่ยนของ EPSS percentile และ log10(EPSS) จาก t ถึง t + lag (lag = 7 และ 14 วัน)
-effect: ค่าเฉลี่ยของ event ลบค่าเฉลี่ยของกลุ่มเปรียบเทียบ ภายในเซลล์ (สัปดาห์, กลุ่มอายุ, มีคะแนน CNA หรือไม่) ถ่วงด้วยจำนวน event
-        ข้ามคู่สัปดาห์ที่รุ่นของ EPSS เปลี่ยน; ช่วงความเชื่อมั่น = bootstrap ระดับสัปดาห์
-ไม่ใช้ label ใดเลย     อินพุต: data/interim/nvd_states_v2, data/raw/epss     ผล: results/tables/probe05_epss_event.csv
-ใช้: python3 src/experiments/probe_epss_nvd_dependency.py --split 2024-02-15 --boot 2000 --seed 20261214
+unit:    CVEs in V_t without an NVD score at snapshot t and with EPSS at both t and t + lag
+event:   received an NVD score in (t, t + 7]        comparison: still without one at t + 7
+outcome: change in EPSS percentile and in log10(EPSS) from t to t + lag (lag = 7 and 14 days)
+effect:  mean of events minus mean of comparisons within a cell (week, age group, CNA score present or not), weighted by the number of events;
+         week pairs across a change of EPSS model are skipped; intervals from a bootstrap over weeks
+No outcome label is used.   Input: data/interim/nvd_states_v2, data/raw/epss   Output: results/tables/probe05_epss_event.csv
+Usage: python3 src/experiments/probe_epss_nvd_dependency.py --split 2024-02-15 --boot 2000 --seed 20261214
 """
 import argparse, csv, gzip, math, pathlib, re, collections, datetime as dt
 import numpy as np
@@ -27,7 +26,7 @@ def state(t):
             for r in csv.DictReader(open(ROOT / f"data/interim/nvd_states_v2/{t}.csv", encoding="utf-8")) if r["vuln_status"] != "Rejected"}
 age_b = lambda d: "0-7" if d <= 7 else "8-14" if d <= 14 else "15-30" if d <= 30 else "31-83"
 days = sorted(dt.date.fromisoformat(f.stem) for f in (ROOT / "data/interim/nvd_states_v2").glob("*.csv"))
-E, S = {}, {}; cells = []     # แถว: (week, lag, segment, cna, age, n_ev, n_ct, d_pct_ev, d_pct_ct, d_log_ev, d_log_ct, up_ev, up_ct)
+E, S = {}, {}; cells = []     # row: (week, lag, segment, cna, age, n_ev, n_ct, d_pct_ev, d_pct_ct, d_log_ev, d_log_ct, up_ev, up_ct)
 get_e = lambda t: E.setdefault(t, epss(t)); get_s = lambda t: S.setdefault(t, state(t))
 for i, t in enumerate(days[:-2]):
     t1, t2 = t + dt.timedelta(days=7), t + dt.timedelta(days=14)

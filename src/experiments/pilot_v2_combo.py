@@ -1,22 +1,22 @@
-"""Pilot 07: ทดสอบสามเรื่องต่อจาก pilot-06 (D13)
+"""Pilot 07 (pilot phase; not used for the results in the article): three exploratory tests.
 
- 1. นโยบายรวมตามอายุ (AGE): แบ่งงบ k ระหว่าง CVE ใหม่ (อายุ <= --young วัน จัดอันดับด้วย CVSS)
-    กับ CVE ที่เก่ากว่า (จัดอันดับด้วย EPSS) เทียบกับ EPSS อย่างเดียว
-      AGE_f10/f25/f50   สัดส่วนงบของกลุ่มใหม่คงที่ 10%, 25%, 50% (ค่าสำรวจ ไม่ได้ปรับจากข้อมูล)
-      AGE_adapt         สัดส่วน = ส่วนแบ่งของคู่บวกที่เป็นกลุ่มใหม่ ในรอบที่ผลลัพธ์ปิดแล้ว (s + H <= t) เท่านั้น
-      AGEcal_*          เหมือนกันแต่กลุ่มใหม่ใช้ B1_cal
-      AGEeps_*          ตัวควบคุม: แบ่งงบเหมือนกัน แต่กลุ่มใหม่จัดอันดับด้วย EPSS
-      AGErnd_*          ตัวควบคุม: แบ่งงบเหมือนกัน แต่กลุ่มใหม่เลือกแบบสุ่ม
-    และ diff_vs_AGEeps_f25: ผลต่างเทียบตัวควบคุม AGEeps_f25 (แยกผลของ "การแบ่งงบตามอายุ" ออกจาก "การใช้ CVSS กับกลุ่มใหม่")
-    งบของกลุ่มใหม่ที่ใช้ไม่หมด (CVE ที่มีคะแนนไม่พอ) โอนให้กลุ่มเก่า
- 2. placebo ของการปรับอคติ: B1_const บวกค่าคงที่เดียวกันทุกแหล่ง (ส่วนต่างเฉลี่ยรวม) เทียบกับ B1_cal ที่ปรับรายแหล่ง
- 3. แยกผลตามรุ่น model ของ EPSS
+ 1. Age-based composite policy (AGE): split the budget k between young CVEs (age <= --young days, ranked by CVSS)
+    and older CVEs (ranked by EPSS), compared with EPSS alone.
+      AGE_f10/f25/f50   fixed share of the budget for the young group: 10%, 25%, 50% (exploratory values, not tuned)
+      AGE_adapt         share = share of positive pairs in the young group, over rounds whose outcome is closed (s + H <= t) only
+      AGEcal_*          as above, with B1_cal for the young group
+      AGEeps_*          control: same budget split, young group ranked by EPSS
+      AGErnd_*          control: same budget split, young group selected at random
+    and diff_vs_AGEeps_f25: difference from the control AGEeps_f25 (separates "splitting the budget by age" from "using CVSS for the young group").
+    Budget of the young group left unused (too few scored CVEs) goes to the older group.
+ 2. Placebo for the bias adjustment: B1_const adds one constant to every source (the pooled mean difference), against B1_cal, adjusted per source.
+ 3. Results by EPSS model version.
 
-กฎอื่นเหมือน pilot_v2_build.py (D5, D9, D10, D12) ช่วงความเชื่อมั่น 95% จาก cluster bootstrap ระดับ CVE
-ผล: <out>/pilot_v2_combo.csv, pilot_v2_placebo.csv, pilot_v2_by_model.csv, pilot_v2_combo_flog.csv
+Other rules as in pilot_v2_build.py. 95% intervals from a cluster bootstrap over CVEs.
+Output: <out>/pilot_v2_combo.csv, pilot_v2_placebo.csv, pilot_v2_by_model.csv, pilot_v2_combo_flog.csv
 
-ใช้: python3 src/experiments/pilot_v2_combo.py --split 2024-02-15 --boot 2000 --seed 20261214 --young 7 --pct 1 5
-     (--data และ --out ใช้เมื่อข้อมูลไม่ได้อยู่ใต้โฟลเดอร์โครงการ)
+Usage: python3 src/experiments/pilot_v2_combo.py --split 2024-02-15 --boot 2000 --seed 20261214 --young 7 --pct 1 5
+       (--data and --out when the data are not under the repository folder)
 """
 import argparse, collections, csv, gzip, json, pathlib, re, datetime as dt
 import numpy as np
@@ -43,7 +43,7 @@ def scores(r):
     return (first(fl(r["nvd_cvss3"]), fl(r["nvd_cvss4"])), first(fl(r["cna_cvss3"]), fl(r["cna_cvss4"])), first(fl(r["adp_cvss3"]), fl(r["adp_cvss4"])))
 
 def ranker(score, members):
-    """คืนฟังก์ชัน p(c, k) = ความน่าจะเป็นที่ c อยู่ใน k อันดับแรกของ members (คะแนนเท่ากันสุ่ม) และจำนวนที่มีคะแนน"""
+    """returns p(c, k) = probability that c is among the top k of members (ties broken at random), and the number of scored members"""
     cnt = collections.Counter(score[c] for c in members if score.get(c) is not None); above, cum = {}, 0
     for s in sorted(cnt, reverse=True): above[s] = cum; cum += cnt[s]
     def p(c, k):
@@ -53,8 +53,8 @@ def ranker(score, members):
     return p, cum
 
 FR = {"f10": 0.10, "f25": 0.25, "f50": 0.50}
-hist = collections.defaultdict(dict)                 # แหล่ง -> {cve: NVD - คะแนนของแหล่ง} จากรอบก่อนหน้า
-resolved = {H: [] for H in HS}                        # (วันที่ผลลัพธ์ปิด, เป็นกลุ่มใหม่หรือไม่) ของคู่บวก
+hist = collections.defaultdict(dict)                 # source -> {cve: NVD score - source score} from earlier rounds
+resolved = {H: [] for H in HS}                        # (date the outcome closes, young group or not) for positive pairs
 pairs, flog = [], []
 for f in sorted((DATA / "interim/nvd_states_v2").glob("*.csv")):
     t = dt.date.fromisoformat(f.stem); epss, model = {}, ""
@@ -97,12 +97,12 @@ for f in sorted((DATA / "interim/nvd_states_v2").glob("*.csv")):
                     for fn, fr in {**FR, "adapt": fad[H]}.items():
                         ky = min(round(fr * k), n_scored); ko = k - ky
                         row[(f"{tag}_{fn}", kl)] = py(c, ky) if age[c] <= a.young else ro(c, ko)
-                for fn, fr in FR.items():           # ตัวควบคุม: กลุ่มใหม่ได้งบเท่ากันแต่เลือกแบบสุ่ม (ไม่ใช้คะแนนใด)
+                for fn, fr in FR.items():           # control: the young group gets the same budget but is selected at random (no score used)
                     ky = min(round(fr * k), len(young)); ko = k - ky
                     row[(f"AGErnd_{fn}", kl)] = (ky / len(young) if young else 0.0) if age[c] <= a.young else ro(c, ko)
             pairs.append(row)
             resolved[H].append((t + dt.timedelta(days=H), int(age[c] <= a.young)))
-    for r in allr:                                    # อัปเดตประวัติหลังตัดสินใจรอบ t แล้ว
+    for r in allr:                                    # update the history after the decision at t
         nvd, cna, adp = scores(r)
         if nvd is not None and cna is not None: hist[r["cna_source"]][r["cve"]] = nvd - cna
         if nvd is not None and adp is not None: hist[ADP][r["cve"]] = nvd - adp
@@ -110,7 +110,7 @@ for f in sorted((DATA / "interim/nvd_states_v2").glob("*.csv")):
 POLS = sorted({k[0] for k in pairs[0] if isinstance(k, tuple)})
 rng = np.random.default_rng(a.seed)
 def est(P, fa, fb=None):
-    """ค่าเฉลี่ยของ fa (หรือ fa - fb) บนคู่ใน P และ CI จาก cluster bootstrap ระดับ CVE"""
+    """mean of fa (or fa - fb) over the pairs in P, with an interval from a cluster bootstrap over CVEs"""
     if not P: return "", "", ""
     ids = {c: i for i, c in enumerate(sorted({p["cve"] for p in P}))}; m = len(ids)
     num = np.zeros(m); cnt = np.zeros(m)

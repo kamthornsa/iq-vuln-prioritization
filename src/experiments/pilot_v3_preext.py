@@ -1,26 +1,27 @@
-"""Pilot รุ่น 3: ขยายช่วงก่อนเหตุการณ์ย้อนถึง pilot.pre_extension_start แล้วทดสอบครึ่งหลังของ P2
-(ช่องว่างระหว่างนโยบายที่มีแหล่งสำรองกับนโยบายแหล่งเดียว กว้างขึ้นหลัง NVD ชะลอหรือไม่)
+"""Coverage of the policies before and after the NVD slowdown (tests T1 and T2), with the pre-period extended back to pilot.pre_extension_start.
 
-อินพุต  data/interim/nvd_states_hist  (t < pilot.start; สร้างจาก NVD change history, คะแนน CNA ไม่ time-valid)
-        data/interim/nvd_states_v2    (t >= pilot.start; จาก mirror)
+Input   data/interim/nvd_states_hist  (t < pilot.start; rebuilt from the NVD change history, CNA scores not time-valid)
+        data/interim/nvd_states_v2    (t >= pilot.start; from the mirror)
         data/raw/epss, data/raw/kev
-กติกาเดียวกับ pilot_v2_build.py: V_t ตัด Rejected และ CVE ที่อยู่ใน KEV แล้ว, จัดอันดับแล้วเลือก k อันดับแรก,
-ไม่มีคะแนน = ไม่ถูกเลือก, คะแนนเท่ากัน = ค่าคาดหวังของการสุ่มในกลุ่ม, คะแนนต่อแหล่ง = v3 ถ้ามี ไม่เช่นนั้น v4 (D10, D12)
-นโยบาย: B1_nvd, B1_any (NVD -> CNA -> ADP), B2_epss      ไม่มี *_ref และ B1_cal
 
-ช่วงเวลา: preext (< pilot.start), pre16 (pilot.start ถึงก่อน split), pre (ทั้งสองรวมกัน), post (ตั้งแต่ split)
-ช่วงความเชื่อมั่น: cluster bootstrap ระดับ CVE สุ่ม CVE ทั้งชุดพร้อมกันทุกช่วง (ผลต่าง post - pre ใช้ตัวอย่างชุดเดียวกัน)
---drop-cna q : sensitivity ลบคะแนน CNA แบบสุ่มสัดส่วน q เฉพาะช่วง preext (จำลองคะแนน CNA ที่จริงแล้วยังไม่มี ณ เวลานั้น)
+Rules: V_t excludes Rejected records and CVEs already in the outcome catalog; rank by one score and select the top k;
+no score = not selected; tied scores = expectation of a random draw within the tie; score per source = CVSS v3 if present, otherwise v4.
+Policies: B1_nvd, B1_any (NVD -> CNA -> ADP), B2_epss.
 
-ผล: data/interim/pilot_v3_pairs.csv, results/tables/pilot_v3_weekly.csv, results/tables/pilot_v3_policies.csv
-ใช้: python3 src/experiments/pilot_v3_preext.py --split 2024-02-15 --boot 2000 --seed 20261214 --pct 1 5
+Periods: preext (< pilot.start), pre16 (pilot.start up to the split), pre (both), post (from the split).
+Intervals: cluster bootstrap over CVEs, all periods resampled together (the post - pre difference uses the same draw).
+--drop-cna q: sensitivity check that deletes a share q of CNA scores at random in the preext period only (scores that may not have existed yet at that time).
+The file name keeps the prefix "pilot" from the development history; run_final.py calls this script for the final run.
+
+Output: data/interim/pilot_v3_pairs.csv, results/tables/pilot_v3_weekly.csv, results/tables/pilot_v3_policies.csv
+Usage:  python3 src/experiments/pilot_v3_preext.py --split 2024-02-15 --boot 2000 --seed 20261214 --pct 1 5
 """
 import argparse, collections, csv, gzip, json, pathlib, re, random, datetime as dt
 import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser(); ap.add_argument("--split", required=True); ap.add_argument("--boot", type=int, default=2000)
 ap.add_argument("--seed", type=int, default=20261214); ap.add_argument("--pct", type=float, nargs="*", default=[])
-ap.add_argument("--drop-cna", type=float, default=0.0); ap.add_argument("--tag", default=""); ap.add_argument("--dump", default="")   # --dump: เก็บ bootstrap replicate เป็น .npz เพื่อคำนวณค่า p (final_summary.py)
+ap.add_argument("--drop-cna", type=float, default=0.0); ap.add_argument("--tag", default=""); ap.add_argument("--dump", default="")   # --dump: save the bootstrap replicates as .npz for the p-values (final_summary.py)
 ap.add_argument("--label", choices=["kev", "vulncheck", "union"], default="kev"); a = ap.parse_args()
 cfg = (ROOT / "config/params.yaml").read_text(encoding="utf-8").split("\npilot:")[1]
 g = lambda k: re.search(rf"^\s+{k}:\s*([^\s#]+)", cfg, re.M).group(1)
@@ -29,8 +30,8 @@ EXT, START, END = (dt.date.fromisoformat(g(k)) for k in ("pre_extension_start", 
 HS, KS = lst("horizon_H_days"), lst("budgets_k"); KL = [f"k{k}" for k in KS] + [f"p{p:g}" for p in a.pct]
 kev = {v["cveID"]: dt.date.fromisoformat(v["dateAdded"])
        for v in json.load(open(ROOT / "data/raw/kev/known_exploited_vulnerabilities.json", encoding="utf-8"))["vulnerabilities"]}
-if a.label != "kev":      # แหล่งผลลัพธ์ที่สอง: VulnCheck KEV, วันเกิดผลลัพธ์ = วันที่ของหลักฐานชิ้นแรก (ดู docs/feasibility-check-07.md)
-    assert a.tag, "label อื่นต้องระบุ --tag เพื่อไม่เขียนทับผลหลัก"
+if a.label != "kev":      # second outcome source: VulnCheck KEV; outcome date = date of the first piece of exploitation evidence
+    assert a.tag, "a label other than kev needs --tag, so that the primary results are not overwritten"
     vc = {}
     for r in json.load(open(ROOT / "data/raw/vulncheck_kev/vulncheck_known_exploited_vulnerabilities.json", encoding="utf-8")):
         ds = [x["date_added"][:10] for x in r.get("vulncheck_reported_exploitation") or [] if x.get("date_added")] or [r["date_added"][:10]]
@@ -85,7 +86,7 @@ if not a.tag:
     with open(ROOT / "results/tables/pilot_v3_weekly.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f); w.writerow(["snapshot", "source", "period", "epss_model", "n_Vt", "c_nvd", "c_any", "c_epss"] + [f"pos_H{H}" for H in HS]); w.writerows(weekly)
 
-# ---- สถิติ: ผลรวมต่อ CVE แล้ว bootstrap ด้วยน้ำหนักจำนวนครั้งที่ CVE ถูกสุ่มได้
+# ---- statistics: sums per CVE, then a bootstrap with weights = number of times each CVE is drawn
 PER = ["preext", "pre16", "pre", "post"]; ids = sorted({r[2] for r in pairs}); ix = {c: i for i, c in enumerate(ids)}
 S = np.zeros((len(HS), len(PER), len(POL), len(KL), len(ids))); N = np.zeros((len(HS), len(PER), len(ids))); MISS = np.zeros((len(HS), len(PER), len(POL)))
 for r in pairs:

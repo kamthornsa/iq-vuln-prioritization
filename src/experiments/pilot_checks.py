@@ -1,12 +1,12 @@
-"""Pilot 03: ตรวจความน่าเชื่อถือของผล pilot-02 (สามเรื่อง)
+"""Pilot 03 (pilot phase; not used for the results in the article): three checks on the reliability of the first pilot results.
 
- A. คะแนนมองย้อนหลัง (I*) ต่างจากคะแนนที่เห็นก่อนเข้า KEV อย่างไร เทียบ label บวกกับ CVE อื่น
- B. regret พร้อมช่วงความเชื่อมั่นจาก cluster bootstrap ระดับ CVE (สุ่มซ้ำ CVE ที่เป็นบวก ทั้งก้อนทุกสัปดาห์)
-    เทียบกับ block bootstrap รายสัปดาห์ใน pilot-02
- C. consistency (δ): ความต่างของ CVSS ระหว่าง NVD กับแหล่งอื่น แยกตามแหล่ง และขนาดของความต่าง
-ผล: results/tables/pilot_check_A_reference.csv, pilot_check_B_cluster_ci.csv, pilot_check_C_delta_by_source.csv
+ A. How hindsight scores differ from the scores visible before KEV listing, for positives against other CVEs.
+ B. Regret with intervals from a cluster bootstrap over CVEs (a positive CVE is resampled with all its weeks),
+    compared with the weekly block bootstrap of pilot_b1_b2.py.
+ C. Consistency: difference in CVSS between the NVD and other sources, by source, and its size.
+Output: results/tables/pilot_check_A_reference.csv, pilot_check_B_cluster_ci.csv, pilot_check_C_delta_by_source.csv
 
-ใช้: python3 src/experiments/pilot_checks.py --split 2024-02-15 --boot 2000 --seed 20261214
+Usage: python3 src/experiments/pilot_checks.py --split 2024-02-15 --boot 2000 --seed 20261214
 """
 import argparse, collections, csv, gzip, json, pathlib, random, re, datetime as dt
 
@@ -27,7 +27,7 @@ for f in sorted((ROOT / "data/interim/nvd_states").glob("*.csv")):
     snaps.append((dt.date.fromisoformat(f.stem), list(csv.DictReader(open(f, encoding="utf-8")))))
 
 # ---------- A ----------
-last_seen = {}   # cve -> แถวล่าสุดใน panel (สำหรับ label บวก: ล่าสุดก่อนวันเข้า KEV)
+last_seen = {}   # cve -> latest row in the panel (for positives: the latest before KEV listing)
 for t, R in snaps:
     for r in R:
         c = r["cve"]
@@ -118,7 +118,7 @@ for r in csv.DictReader(open(T(ROOT) / "pilot_check_B_cluster_ci.csv")):
     if r["H"] == "90" and r["k"] in ("100", "500", "1000"): print(*r.values(), sep=",")
 
 # ---------- C ----------
-t0, R = snaps[14]   # snapshot ช่วงก่อนเสื่อม
+t0, R = snaps[14]   # a snapshot before the degradation
 by = collections.defaultdict(list)
 for r in R:
     if r["nvd_cvss3"] and r["other_cvss3"]: by[r["other_cvss3_source"]].append(float(r["other_cvss3"]) - float(r["nvd_cvss3"]))

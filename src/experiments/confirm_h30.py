@@ -1,11 +1,12 @@
-"""ชุดยืนยัน (D19): snapshot หลังชุดหลักที่ยังไม่เคยดูผล, H = 30, รันครั้งเดียว
+"""Confirmation period: snapshots after the main set, not examined before the final run; 30-day horizon; run once.
 
-การทดสอบที่ระบุล่วงหน้า: T1 แบบ H = 30  คือ coverage ของ B1_any ลบ B1_nvd ที่งบ 5% ของ V_t, label = CISA KEV, ทิศที่คาด > 0
-รายงานประกอบ: งบ 1%, B2_epss, label = VulnCheck
-กติกาเหมือน pilot_v3_preext.py ทุกข้อ (V_t, การจัดอันดับ, คะแนนเท่ากัน, ไม่มีคะแนน = ไม่ถูกเลือก, D10, D12)
-อินพุต  data/interim/nvd_states_confirm (build_nvd_states_confirm.py), data/raw/epss, data/raw/kev, data/raw/vulncheck_kev
-ผล     results/tables/confirm_h30.csv, results/tables/confirm_h30_weekly.csv
-ใช้    python3 src/experiments/confirm_h30.py
+Pre-specified test: T1 at H = 30, i.e. coverage of B1_any minus B1_nvd at a budget of 5% of V_t, outcome = CISA KEV, expected sign > 0.
+Also reported: 1% budget, B2_epss, outcome = VulnCheck KEV.
+Same rules as pilot_v3_preext.py (V_t, ranking, tied scores in expectation, no score = not selected).
+Input   data/interim/nvd_states_confirm (build_nvd_states_confirm.py), data/raw/epss, data/raw/kev, data/raw/vulncheck_kev
+Output  results/tables/confirm_h30.csv, results/tables/confirm_h30_weekly.csv
+        (the column p_boot_two_sided is meaningful only for the diff_any_minus_nvd rows)
+Usage   python3 src/experiments/confirm_h30.py
 """
 import collections, csv, gzip, json, pathlib, re, datetime as dt
 import numpy as np

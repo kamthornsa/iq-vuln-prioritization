@@ -1,55 +1,53 @@
 # Parameters of the study. Fixed before the final run; do not change them when reproducing the results.
-# ค่า null = ยังไม่ได้ตัดสินใจ (ดู docs/decision-log.md หัวข้อ "รอตัดสินใจ")
-# Full experiment: values fixed on 2026-12-15, before the final run
+# null = not used
 
 study_period:
-  start: 2023-03-08    # D19; ก่อน 2023-11-01 สถานะ NVD สร้างจาก change history (D16)
-  end: 2026-09-09      # D19; t + 90 วันยังอยู่ใน KEV catalog 2026.12.11
-  split_date: 2024-02-15   # D19; วันแบ่งก่อนกับหลังเหตุการณ์ ยังต้องยืนยันกับประกาศของ NIST
+  start: 2023-03-08    # before 2023-11-01 the NVD state is rebuilt from the change history
+  end: 2026-09-09      # t + 90 days still lies within KEV catalog 2026.12.11
+  split_date: 2024-02-15   # split between the pre-period and the post-period
 snapshot_frequency: weekly
-candidate_window_W_days: 90   # D19 (เดิม D5)
+candidate_window_W_days: 90   # candidate window W, in days
 
 decision:
-  horizon_H_days: 90             # D19; การทดสอบหลัก
-  horizon_H_days_secondary: [30] # D19; การวิเคราะห์รอง
-  budget_pct_primary: 5          # D19; ร้อยละของ |V_t| การทดสอบหลัก
-  budget_pct_secondary: [1]      # D19
-  budgets_k: [50, 100, 250, 500, 1000]   # D19; k คงที่ ใช้ในการวิเคราะห์รองเท่านั้น
+  horizon_H_days: 90             # primary tests
+  horizon_H_days_secondary: [30] # secondary analyses
+  budget_pct_primary: 5          # per cent of |V_t|; primary tests
+  budget_pct_secondary: [1]
+  budgets_k: [50, 100, 250, 500, 1000]   # fixed k; secondary analyses only
 
 outcome:
   primary: cisa_kev
-  secondary: vulncheck_kev   # D18, D19; ตัวตรวจความทนทาน ไม่ใช่ผลลัพธ์หลัก
+  secondary: vulncheck_kev   # robustness check, not the primary outcome
 
 confirmation:
-  start: 2026-09-16    # D19; snapshot หลังชุดหลัก ซึ่งยังไม่เคยดูผล
-  horizon_H_days: 30   # D19; รันครั้งเดียว ไม่มีรอบ 90 วัน
-  data_cutoff: 2026-12-11   # วันที่ของ KEV catalog ที่ใช้
+  start: 2026-09-16    # snapshots after the main set, not examined before the final run
+  horizon_H_days: 30   # run once; there is no 90-day round
+  data_cutoff: 2026-12-11   # date of the KEV catalog used
 
 policies:
-  scoring_rule: D12        # ยืนยันแล้ว (D18)
-  cvss_threshold: null     # ไม่ใช้: นโยบายจัดอันดับแล้วเลือกตามงบ (D10)
-  epss_threshold: null     # ไม่ใช้ (D10)
+  scoring_rule: v3_then_v4_nvd_cna_adp        # score per publisher = CVSS v3 if present, otherwise v4; fallback order NVD, CNA, CISA ADP
+  cvss_threshold: null     # not used: policies rank and select within a budget
+  epss_threshold: null     # not used
 
-artifact_b:                # ตัดออกตาม D14 คงไว้เป็น null
+artifact_b:                # not used
   interval_method: null
   coverage_level: null
   deferral_cost: null
 
 evaluation:
-  bootstrap_reps: 10000    # D19
-  random_seed: 20261214    # D19
-  bootstrap_unit: cve      # D12
-  multiple_comparisons: holm   # D19; กลุ่ม T1 ถึง T7 ที่ระดับ 0.05
+  bootstrap_reps: 10000
+  random_seed: 20261214
+  bootstrap_unit: cve
+  multiple_comparisons: holm   # family of T1 to T7 at 0.05
   alpha: 0.05
 
-# ---- Pilot section (the scripts read the period and horizons from here; run_final.py checks that it agrees with the section above) ----
-# ค่าชุดนี้ใช้กับรอบนำร่องเท่านั้น ค่าของการทดลองเต็มด้านบนยังเป็น null
+# ---- Section read by the analysis scripts ----
+# The analysis scripts read the study period, W, H and the fixed budgets from this section; run_final.py checks that it agrees with the section above.
 pilot:
-  start: 2023-11-01
-
-  pre_extension_start: 2023-03-08   # อนุมัติ 2026-12-15: ช่วงขยายก่อนเหตุการณ์ สถานะ NVD จาก change history (nvd_states_hist) ดู feasibility-check-05
-  end: 2026-09-09   # ขยายจาก 2024-10-30 (อนุมัติ 2026-12-14, D11); t + 90 วันยังอยู่ใน KEV catalog 2026.12.11
+  start: 2023-11-01                 # first snapshot taken from the mirror
+  pre_extension_start: 2023-03-08   # start of the reconstructed pre-period (states rebuilt from the change history, nvd_states_hist)
+  end: 2026-09-09   # t + 90 days still lies within KEV catalog 2026.12.11
   snapshot_frequency: weekly
-  candidate_window_W_days: 90   # V_t = CVE ที่เผยแพร่ในช่วง W วันล่าสุด และยังไม่อยู่ใน KEV
-  horizon_H_days: [30, 90]                 # อนุมัติ 2026-12-14 (D9)
-  budgets_k: [50, 100, 250, 500, 1000]     # ต่อสัปดาห์ อนุมัติ 2026-12-14 (D9)
+  candidate_window_W_days: 90   # V_t = records published in the last W days and not yet in the outcome catalog
+  horizon_H_days: [30, 90]                 # horizons, in days
+  budgets_k: [50, 100, 250, 500, 1000]     # per week

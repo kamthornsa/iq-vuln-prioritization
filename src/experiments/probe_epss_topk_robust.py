@@ -1,19 +1,19 @@
-"""Probe 07: ตรวจความทนทานของ probe 06 ส่วน A (การวิเคราะห์ของ NVD กับการติด 5% บนสุดของ EPSS)
+"""Effect of an NVD analysis on membership of the EPSS top 5% (tests T4 and T5).
 
-ต่างจาก probe 06 สองข้อ
-  1) ช่วงความเชื่อมั่นใช้ cluster bootstrap ระดับ CVE (แทนระดับสัปดาห์)
-  2) รันซ้ำโดยตัด CVE ที่เคยอยู่ใน CISA KEV หรือ VulnCheck KEV ออกทั้งหมด เพื่อกันกรณีที่ EPSS ขึ้นเพราะ feature ของ KEV
-     หรือเพราะข่าวการโจมตี ในสัปดาห์เดียวกับที่ NVD วิเคราะห์
-การออกแบบอื่นเหมือน probe 06: CVE ที่ยังไม่มีคะแนน NVD ณ t; event = ได้คะแนนใน (t, t+7]; เซลล์ = (สัปดาห์, กลุ่มอายุ, มีคะแนน CNA หรือไม่)
-effect = ค่าเฉลี่ยถ่วงด้วยจำนวน event ของ [(หลัง - ก่อน ของ event) - (หลัง - ก่อน ของเปรียบเทียบ)]
-ผล: results/tables/probe07_epss_topk_robust.csv
-ใช้: python3 src/experiments/probe_epss_topk_robust.py --split 2024-02-15 --boot 2000 --seed 20261214
+Design: candidates without an NVD score at t; event = an NVD score arrives in (t, t+7]; comparison = still without one at t+7;
+cell = (week, age group of 0-7, 8-30 or 31-83 days, CNA score present or not); both weeks must fall under the same EPSS model.
+effect = event-weighted mean over cells of [(after - before of events) - (after - before of comparisons)]
+Intervals: cluster bootstrap over CVEs.
+Two samples are reported: all CVEs, and CVEs never listed in CISA KEV or VulnCheck KEV. The second rules out a rise in EPSS
+caused by the listing itself or by exploitation news arriving in the week of the NVD analysis.
+Output: results/tables/probe07_epss_topk_robust.csv
+Usage:  python3 src/experiments/probe_epss_topk_robust.py --split 2024-02-15 --boot 2000 --seed 20261214
 """
 import argparse, csv, gzip, json, pathlib, re, datetime as dt
 import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser(); ap.add_argument("--split", required=True); ap.add_argument("--boot", type=int, default=2000); ap.add_argument("--seed", type=int, default=20261214)
-ap.add_argument("--tag", default=""); ap.add_argument("--dump", default="")   # --dump: เก็บ bootstrap replicate เป็น .npz
+ap.add_argument("--tag", default=""); ap.add_argument("--dump", default="")   # --dump: save the bootstrap replicates as .npz
 a = ap.parse_args(); SPLIT = dt.date.fromisoformat(a.split)
 expl = {v["cveID"] for v in json.load(open(ROOT / "data/raw/kev/known_exploited_vulnerabilities.json", encoding="utf-8"))["vulnerabilities"]}
 vcf = ROOT / "data/raw/vulncheck_kev/vulncheck_known_exploited_vulnerabilities.json"

@@ -1,12 +1,13 @@
-"""ขนาดของกลุ่มคะแนนเท่ากันที่จุดตัดของนโยบาย CVSS และขอบเขตของ coverage เมื่อเลือกภายในกลุ่มต่างกัน
+"""Size of the block of tied scores at the cut-off of each CVSS policy, and the range of coverage over tie-breaking rules.
 
-เหตุผล: Martinuz & Ceravolo (2026) แสดงว่ารายการ CVSS ที่งบ 5% ส่วนใหญ่มาจากกลุ่มคะแนนเท่ากันที่ 9.8 งานนี้ใช้ค่าคาดหวังของการสุ่มในกลุ่ม
-จึงต้องรายงานว่ากลุ่มนั้นใหญ่เท่าใด และ coverage ต่ำสุดกับสูงสุดที่เป็นไปได้คือเท่าใด
-ต่อ snapshot และนโยบาย: k = round(งบ x |V_t|), A = จำนวนที่คะแนนสูงกว่าจุดตัด, T = จำนวนที่คะแนนเท่าจุดตัด, r = k - A (ที่ที่ต้องเลือกจากกลุ่ม)
-label บวก (H จาก config, CISA KEV): a = อยู่เหนือกลุ่ม, q = อยู่ในกลุ่ม;  ต่ำสุด = a + max(0, r - (T - q)), สูงสุด = a + min(r, q), คาดหวัง = a + r q / T
-กติกา V_t คะแนน และช่วงเวลา เหมือน pilot_v3_preext.py
-ผล: results/tables/tie_blocks_weekly.csv, results/tables/tie_blocks_summary.csv
-ใช้: python3 src/experiments/tie_blocks.py
+Reason: Martinuz & Ceravolo (2026) show that a CVSS list at a 5% budget is filled mostly from the block of records tied at 9.8.
+This study counts tied records in expectation over a uniform draw, so it reports how large that block is and the lowest and
+highest coverage that any tie-breaking rule could reach.
+Per snapshot and policy: k = round(budget x |V_t|), A = records scored above the cut-off, T = records tied at the cut-off, r = k - A (places filled from the block)
+Positives (H from the config, CISA KEV): a = above the block, q = inside it;  minimum = a + max(0, r - (T - q)), maximum = a + min(r, q), expected = a + r q / T
+Rules for V_t, scores and periods as in pilot_v3_preext.py.
+Output: results/tables/tie_blocks_weekly.csv, results/tables/tie_blocks_summary.csv
+Usage:  python3 src/experiments/tie_blocks.py
 """
 import collections, csv, json, pathlib, re, datetime as dt
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -35,7 +36,7 @@ while t <= END:
             for s in sorted(cnt, reverse=True):
                 if A + cnt[s] >= k: cut, T = s, cnt[s]; break
                 A += cnt[s]
-            if cut is None: r_, a_, q_ = 0, sum(sc[p][c] is not None for c in pos), 0          # คะแนนมีไม่ถึง k: ทุกรายการที่มีคะแนนถูกเลือก ไม่มีกลุ่มที่จุดตัด
+            if cut is None: r_, a_, q_ = 0, sum(sc[p][c] is not None for c in pos), 0          # fewer scored records than k: every scored record is selected and there is no tie block at the cut-off
             else:
                 r_ = k - A; a_ = sum(sc[p][c] is not None and sc[p][c] > cut for c in pos); q_ = sum(sc[p][c] == cut for c in pos)
             lo = a_ + max(0, r_ - (T - q_)); hi = a_ + min(r_, q_); ex = a_ + (r_ * q_ / T if T else 0.0)

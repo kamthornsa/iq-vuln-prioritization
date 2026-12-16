@@ -1,9 +1,9 @@
-"""Feasibility probe 01: โครงสร้างและจำนวน label ของ CISA KEV
+"""Feasibility probe 01 (pilot phase; not used for the results in the article): structure and label counts of CISA KEV.
 
-อ่าน data/raw/kev/known_exploited_vulnerabilities.json (ดึงจาก mirror cisagov/kev-data บน GitHub)
-แล้วนับจำนวนรายการที่เพิ่มเข้า KEV ต่อปี แยกตามว่า CVE เป็นของปีเดียวกันหรือปีก่อนหน้า (recent)
-หรือเก่ากว่านั้น (older) โดยใช้ปีใน CVE ID เป็นตัวแทนหยาบของปีเผยแพร่
-ผลเขียนลง results/tables/probe01_kev_added_by_year.csv
+Reads data/raw/kev/known_exploited_vulnerabilities.json (from the GitHub mirror cisagov/kev-data) and counts the entries added
+to KEV per year, split by whether the CVE identifier is of the same or the previous year (recent) or older, using the year in
+the CVE identifier as a rough proxy for the publication year.
+Output: results/tables/probe01_kev_added_by_year.csv
 """
 import csv, json, collections, pathlib
 

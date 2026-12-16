@@ -1,13 +1,14 @@
-"""การตรวจความทนทานของการทดสอบหลัก ตามแผนวิเคราะห์ข้อ 6 (ระบุล่วงหน้า, D19)
+"""Robustness checks of the primary tests, as listed in the analysis plan before the final run.
 
-ไม่แก้สคริปต์หลักและไม่แก้ config: อ่านซอร์สของสคริปต์หลัก แทนที่ข้อความเฉพาะจุด (ตรวจด้วย assert ว่าพบจุดละครั้งเดียว) แล้วรัน
-T1, T2 (pilot_v3_preext) และ T3 (pilot_v3_did):  W = 60 | วันแบ่ง -4 และ +4 สัปดาห์ | ตัด snapshot แรกของ EPSS รุ่นใหม่ |
-                                              ลบคะแนน CNA 7% ในช่วงที่สร้างจาก change history | เฉพาะช่วงที่สถานะมาจาก mirror
-T4, T5 (probe_epss_topk_robust):              งบ 1% | lag 14 วัน | bootstrap ระดับสัปดาห์
-T6, T7 (sim_real_missingness):                seed อื่น 3 ค่า
-ยังไม่ทำ: W = 180 (ต้องสร้างสถานะ NVD ใหม่ทุก snapshot เพราะไฟล์สถานะเก็บเฉพาะ CVE ที่เผยแพร่ใน 90 วัน)
-ผล: results/tables/robust/*.csv, data/interim/robust/*.npz  แล้วสรุปด้วย robustness_summary.py
-ใช้: python3 src/experiments/run_robustness.py [--only pre did epss sim]
+Neither the analysis scripts nor the config are edited: the source of each script is read, one marked fragment is replaced
+(an assert checks that the fragment occurs exactly once), and the patched source is executed.
+T1, T2 (pilot_v3_preext) and T3 (pilot_v3_did):  W = 60 | split date -4 and +4 weeks | first snapshot of each new EPSS model removed |
+                                                 7% of CNA scores deleted in the reconstructed period | mirror-only period
+T4, T5 (probe_epss_topk_robust):                 top 1% | 14-day window | bootstrap over weeks
+T6, T7 (sim_real_missingness):                   three other random seeds
+Not run: W = 180 (the stored states hold only CVEs published within 90 days, so every snapshot would have to be rebuilt).
+Output: results/tables/robust/*.csv, data/interim/robust/*.npz
+Usage:  python3 src/experiments/run_robustness.py [--only pre did epss sim]
 """
 import argparse, pathlib, random, re, subprocess, sys, time, traceback
 ROOT = pathlib.Path(__file__).resolve().parents[2]; E = ROOT / "src/experiments"
@@ -16,7 +17,7 @@ top = (ROOT / "config/params.yaml").read_text(encoding="utf-8").split("\npilot:"
 g = lambda k: re.search(rf"^\s*{k}:\s*([^\s#]+)", top, re.M).group(1)
 SPLIT, BOOT, SEED, H = g("split_date"), g("bootstrap_reps"), g("random_seed"), g("horizon_H_days")
 OUT = ROOT / "results/tables/robust"; OUT.mkdir(parents=True, exist_ok=True); D = ROOT / "data/interim/robust"; D.mkdir(parents=True, exist_ok=True)
-SKIP = {"2025-03-19", "2026-06-17"}      # snapshot แรกของ EPSS รุ่น v2025.03.14 และ v2026.06.15
+SKIP = {"2025-03-19", "2026-06-17"}      # first snapshots under EPSS models v2025.03.14 and v2026.06.15
 
 def rep(src, old, new):
     assert src.count(old) == 1, f"patch target found {src.count(old)} times: {old[:60]}"

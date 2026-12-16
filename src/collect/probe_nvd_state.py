@@ -1,14 +1,13 @@
-"""Pilot probe 04: วัด completeness (c) และ timeliness (τ) ของ record NVD จากตัวอย่างสุ่ม
+"""Pilot probe 04 (pilot phase; not used for the results in the article): completeness and timeliness of NVD records in a random sample.
 
-กรอบสุ่ม: CVE ที่มีในไฟล์ EPSS วันที่ B แต่ไม่มีในวันที่ A (คือเข้าระบบระหว่างสองวัน)
-ขั้นตอน: สุ่ม n รายการ -> ดึงวันเผยแพร่จาก cvelistV5 -> ดึง record NVD ตามที่ปรากฏจริง
-         ณ วันเผยแพร่ + offset วัน จากประวัติ git ของ mirror fkie-cad/nvd-json-data-feeds
-วัด ณ แต่ละ offset: มี record ใน NVD, มี CVSS ใด ๆ, มี CVSS จาก NVD (nvd@nist.gov), มี CWE, มี CPE
-แบ่งกลุ่มตามวันเผยแพร่ก่อนหรือหลัง cutoff
-ผล: results/tables/probe04_nvd_state_records.csv และ probe04_nvd_state_summary.csv
+Sampling frame: CVEs present in the EPSS file of date B but not of date A (they entered between the two dates).
+Steps: draw n CVEs -> get publication dates from cvelistV5 -> read the NVD record as it actually appeared
+       at publication date + offset days, from the git history of the mirror fkie-cad/nvd-json-data-feeds.
+Measured at each offset: record exists in the NVD, any CVSS, CVSS from the NVD (nvd@nist.gov), CWE, CPE.
+Groups: published before or after the cutoff.
+Output: results/tables/probe04_nvd_state_records.csv and probe04_nvd_state_summary.csv
 
-ใช้: python3 src/collect/probe_nvd_state.py --a 2023-11-01 --b 2024-04-01 --n 400 --seed 20261214 \
-        --cutoff 2024-02-12 --offsets 7 30 90
+Usage: python3 src/collect/probe_nvd_state.py --a 2023-11-01 --b 2024-04-01 --n 400 --seed 20261214 --cutoff 2024-02-12 --offsets 7 30 90
 """
 import argparse, csv, gzip, json, pathlib, random, datetime as dt, urllib.request, urllib.error, concurrent.futures as cf
 
@@ -49,7 +48,7 @@ with cf.ThreadPoolExecutor(12) as ex: meta = list(ex.map(cvelist, sample))
 A, B = dt.date.fromisoformat(a.a), dt.date.fromisoformat(a.b)
 keep = [(c, dt.date.fromisoformat(p), k) for c, p, k in meta if p and A <= dt.date.fromisoformat(p) < B]
 
-# sha ของ commit ล่าสุดก่อนสิ้นวันของแต่ละวันเป้าหมาย (เรียก GitHub API วันละครั้ง, cache ไว้)
+# sha of the last commit before the end of each target day (one GitHub API call per day, cached)
 cache = RAW / "sha_by_date.json"
 shas = json.loads(cache.read_text()) if cache.exists() else {}
 def sha(day):
@@ -58,7 +57,7 @@ def sha(day):
         r = json.loads(get(f"https://api.github.com/repos/fkie-cad/nvd-json-data-feeds/commits?until={k}T23:59:59Z&per_page=1"))
         shas[k] = r[0]["sha"]; cache.write_text(json.dumps(shas))
     return shas[k]
-# ปัดวันเป้าหมายไปวันพุธถัดไป เพื่อจำกัดจำนวนครั้งที่เรียก API (ตารางรายสัปดาห์)
+# round the target day to the next Wednesday to limit API calls (weekly grid)
 def grid(day): return day + dt.timedelta(days=(2 - day.weekday()) % 7)
 days = sorted({grid(p + dt.timedelta(days=o)) for _, p, _ in keep for o in a.offsets})
 print("frame", len(frame), "sample", len(sample), "published in window", len(keep), "snapshot days", len(days))

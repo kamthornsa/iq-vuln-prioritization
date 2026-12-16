@@ -1,12 +1,12 @@
-﻿# ดึงตัวอย่าง NVD CVE Change History ช่วงสั้น ๆ เพื่อทดสอบว่าสร้างสถานะย้อนหลังได้หรือไม่
+﻿# Download NVD CVE change-history events for a date range (used to rebuild record states for the weeks before the mirror begins)
 #
-# วิธีรัน: เปิด PowerShell ที่โฟลเดอร์โครงการ research-iq-vuln แล้วสั่ง
+# Run from the repository root in PowerShell:
 #   powershell -ExecutionPolicy Bypass -File src\collect\fetch_nvd_history_sample.ps1
-# ผล:   data\raw\nvd_history\history_<เริ่ม>_<สิ้นสุด>_<startIndex>.json  (หน้าละไม่เกิน 5,000 รายการ)
+# Output: data\raw\nvd_history\history_<start>_<end>_<startIndex>.json  (at most 5,000 events per page)
 #
-# ช่วงเริ่มต้นคือ 2023-10-31 ถึง 2023-11-09 (UTC) ซึ่งคร่อม snapshot 2023-11-01 และ 2023-11-08 ที่มีอยู่แล้ว
-# เพื่อเทียบกับข้อมูลจาก mirror บน GitHub ได้ เปลี่ยนช่วงได้ด้วย -Start และ -End (ห่างกันไม่เกิน 120 วัน)
-# ไม่ใช้ API key จึงเว้น 7 วินาทีระหว่างคำขอ ตามข้อจำกัด 5 คำขอต่อ 30 วินาทีของ NVD
+# The default range, 2023-10-31 to 2023-11-09 (UTC), spans the snapshots of 2023-11-01 and 2023-11-08,
+# so that rebuilt states can be compared with the mirror. Change the range with -Start and -End (at most 120 days apart).
+# No API key is used, so the script waits 7 seconds between requests (NVD limit: 5 requests per 30 seconds).
 
 param(
     [string]$Start = "2023-10-31T00:00:00.000Z",
@@ -40,7 +40,7 @@ while ($true) {
     }
     if (-not $ok) { throw "request failed at startIndex $idx" }
 
-    # อ่านเฉพาะส่วนหัวของไฟล์เพื่อหาจำนวนรายการ (ไม่แปลง JSON ทั้งไฟล์ เพราะ PowerShell 5 จำกัดขนาด)
+    # read only the head of the file to find the number of results (PowerShell 5 cannot parse the whole JSON file)
     $fs = [System.IO.File]::OpenRead((Resolve-Path $file))
     $buf = New-Object byte[] 2000
     $read = $fs.Read($buf, 0, 2000)

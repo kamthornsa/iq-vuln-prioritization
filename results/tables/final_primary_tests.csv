@@ -1,8 +1,8 @@
 test,proposition,label,what,expected,estimate,ci_lo,ci_hi,p_boot,p_holm,pass_holm,n_boot
-T1,P2,primary,B1_any - B1_nvd หลังเหตุการณ์,> 0,0.1386,0.0783,0.2013,0.0002,0.0014,1,10000
-T2,P2,primary,(B1_any - B1_nvd) หลัง ลบ ก่อน,> 0,0.0892,0.012,0.1624,0.0238,0.0558,0,10000
-T3,P2,primary,DiD ของ B1_nc (ไม่มีคะแนน CNA เทียบกับมี),< 0,-0.2235,-0.397,-0.0212,0.0294,0.0558,0,10000
-T4,P7,primary,effect ของคะแนน NVD ต่อการติด 5% บนสุดของ EPSS รุ่น v2023.03.01 (ตัด CVE ที่เคยถูกโจมตี),> 0,0.0809,0.0752,0.0865,0.0002,0.0014,1,10000
-T5,P7,primary,T4 ของรุ่น v2023.03.01 ลบ รุ่น v2025.03.14,> 0,0.0916,0.0852,0.0979,0.0002,0.0014,1,10000
-T6,P5,primary,regret ของการขาดจริง ลบ การขาดแบบสุ่มอัตราเดียวกัน (simulation ทั้งช่วง),> 0,0.0432,0.0083,0.0753,0.0186,0.0558,0,10000
-T7,P1,primary,regret ของการขาดคะแนน NVD ลบ regret ของค่าที่เห็น ณ เวลาตัดสินใจ (simulation ทั้งช่วง),> 0,0.1395,0.0811,0.2002,0.0002,0.0014,1,10000
+T1,P2,primary,B1_any - B1_nvd in the post-period,> 0,0.1386,0.0783,0.2013,0.0002,0.0014,1,10000
+T2,P2,primary,(B1_any - B1_nvd): post minus pre,> 0,0.0892,0.012,0.1624,0.0238,0.0558,0,10000
+T3,P2,primary,DiD of B1_nc (no CNA score vs CNA score),< 0,-0.2235,-0.397,-0.0212,0.0294,0.0558,0,10000
+T4,P7,primary,effect of an NVD score on EPSS top-5% membership under model v2023.03.01 (exploited CVEs excluded),> 0,0.0809,0.0752,0.0865,0.0002,0.0014,1,10000
+T5,P7,primary,T4 under model v2023.03.01 minus model v2025.03.14,> 0,0.0916,0.0852,0.0979,0.0002,0.0014,1,10000
+T6,P5,primary,regret of real missingness minus random missingness at the same rate (simulation over the whole period),> 0,0.0432,0.0083,0.0753,0.0186,0.0558,0,10000
+T7,P1,primary,regret of missing NVD scores minus regret of values seen at decision time (simulation over the whole period),> 0,0.1395,0.0811,0.2002,0.0002,0.0014,1,10000

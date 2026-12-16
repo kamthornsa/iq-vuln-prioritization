@@ -1,8 +1,8 @@
-"""สร้างสถานะ NVD ของชุดยืนยัน (D19): snapshot รายสัปดาห์ตั้งแต่ confirmation.start ถึง snapshot สุดท้ายที่ t + H <= data_cutoff
+"""Build NVD record states for the confirmation period: weekly snapshots from confirmation.start to the last snapshot with t + H <= data_cutoff.
 
-ใช้โค้ดของ build_nvd_states.py ทั้งหมด เปลี่ยนเพียงช่วงวันที่ (อ่านจากส่วน confirmation ของ config) และโฟลเดอร์ผล
-ผล: data/interim/nvd_states_confirm/<t>.csv  (แยกจาก nvd_states_v2 เพื่อไม่ให้ปนกับชุดหลัก)
-ใช้: python3 src/collect/build_nvd_states_confirm.py <work folder> [จำนวน snapshot ต่อการรัน]
+Runs the code of build_nvd_states.py unchanged except for the date range (read from the confirmation section of the config) and the output folder.
+Output: data/interim/nvd_states_confirm/<t>.csv  (kept apart from nvd_states_v2 so that the two sets are not mixed)
+Usage:  python3 src/collect/build_nvd_states_confirm.py <work folder> [snapshots per run]
 """
 import pathlib, re, datetime as dt
 HERE = pathlib.Path(__file__).resolve(); ROOT = HERE.parents[2]

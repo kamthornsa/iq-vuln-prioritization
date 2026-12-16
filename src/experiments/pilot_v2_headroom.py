@@ -1,9 +1,9 @@
-"""ทดสอบย่อยของทางเลือกที่ 2 (D13): มีช่องว่างให้ artifact ปรับปรุงหรือไม่
+"""Exploratory test (pilot phase; not used for the results in the article): is there room for a method to improve on the simple policies?
 
- A. การปรับอคติของคะแนน CNA/ADP รายแหล่ง (B1_cal) ดีกว่าการใช้คะแนนดิบ (B1_any) หรือไม่
- B. การพลาด label บวกกระจุกที่อายุ CVE ช่วงใด (0-7, 8-30, 31-90 วัน) และข้อมูลที่ขาดอยู่ที่ช่วงใด
-อินพุต: data/interim/pilot_v2_pairs.csv   ผล: results/tables/pilot_v2_headroom_A.csv, pilot_v2_headroom_B.csv
-ใช้: python3 src/experiments/pilot_v2_headroom.py --split 2024-02-15 --boot 2000 --seed 20261214 --H 90
+ A. Does adjusting CNA/ADP scores for per-source bias (B1_cal) beat the raw scores (B1_any)?
+ B. At which record age (0-7, 8-30, 31-90 days) are positives missed, and where are scores missing?
+Input: data/interim/pilot_v2_pairs.csv   Output: results/tables/pilot_v2_headroom_A.csv, pilot_v2_headroom_B.csv
+Usage: python3 src/experiments/pilot_v2_headroom.py --split 2024-02-15 --boot 2000 --seed 20261214 --H 90
 """
 import argparse, collections, csv, pathlib, random
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -44,14 +44,14 @@ with open(ROOT / "results/tables/pilot_v2_headroom_B.csv", "w", newline="", enco
                        [round(sum(pairs[k][p]["has_score"] == "0" for k in S) / len(S), 3) for p in ("B1_nvd", "B1_any", "B2_epss")] +
                        [kl, round(mean(S, "B1_any", kl), 4), round(mean(S, "B1_any_ref", kl), 4), round(mean(S, "B2_epss", kl), 4), lo, hi, round(miss, 3)])
 print(open(ROOT / "results/tables/pilot_v2_headroom_B.csv").read())
-# CVE ไม่ซ้ำ: อายุ ณ snapshot แรกที่เป็นบวก และจำนวนรอบตัดสินใจก่อนเข้า KEV
+# distinct CVEs: age at the first snapshot at which they are positive, and number of decision rounds before KEV listing
 first = {}
 for (t, c) in sorted(P): first.setdefault(c, int(pairs[(t, c)]["B1_any"]["age_days"]))
 n_rounds = collections.Counter(c for _, c in P)
-print("unique positive CVE:", len(first), "| อายุ ณ รอบแรก 0-7 วัน:", sum(v <= 7 for v in first.values()),
-      "| มีรอบตัดสินใจรอบเดียว:", sum(v == 1 for v in n_rounds.values()), "| 2-4 รอบ:", sum(2 <= v <= 4 for v in n_rounds.values()), "| >=5 รอบ:", sum(v >= 5 for v in n_rounds.values()))
+print("unique positive CVE:", len(first), "| age 0-7 days at the first round:", sum(v <= 7 for v in first.values()),
+      "| one decision round only:", sum(v == 1 for v in n_rounds.values()), "| 2-4 rounds:", sum(2 <= v <= 4 for v in n_rounds.values()), "| >=5 rounds:", sum(v >= 5 for v in n_rounds.values()))
 
-# ผลต่างแบบจับคู่ B1_any - B2_epss แยกตามอายุ CVE (เพิ่มเพื่อตรวจจุดตัดระหว่าง CVSS กับ EPSS)
+# paired difference B1_any - B2_epss by record age (added to locate the crossover between CVSS and EPSS)
 with open(ROOT / "results/tables/pilot_v2_headroom_B_diff.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f); w.writerow(["age_bucket", "k", "diff_B1_any_minus_B2_epss", "lo", "hi", "diff_B1_cal_minus_B2_epss", "lo2", "hi2"])
     for b in ("0-7", "8-30", "31-90"):

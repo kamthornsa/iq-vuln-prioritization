@@ -1,10 +1,10 @@
-"""Feasibility probe 03: ระยะเวลาจากวันเผยแพร่ CVE ถึงวันเข้า KEV
+"""Feasibility probe 03 (pilot phase; not used for the results in the article): time from CVE publication to KEV listing.
 
-ดึง record จาก cvelistV5 (raw.githubusercontent.com) เฉพาะ CVE ที่เข้า KEV ตั้งแต่วันที่กำหนด
-เก็บไฟล์ดิบไว้ที่ data/raw/cvelist_kev/ แล้วสรุปการกระจายของ lag = dateAdded - datePublished
-ผลเขียนลง results/tables/probe03_kev_lag.csv และ probe03_kev_lag_records.csv
+Fetches records from cvelistV5 (raw.githubusercontent.com) for the CVEs added to KEV since a given date, stores the raw files
+in data/raw/cvelist_kev/, and summarises the distribution of lag = dateAdded - datePublished.
+Output: results/tables/probe03_kev_lag.csv and probe03_kev_lag_records.csv
 
-ใช้: python3 src/collect/probe_kev_lag.py 2023-05-17
+Usage: python3 src/collect/probe_kev_lag.py 2023-05-17
 """
 import csv, json, pathlib, sys, datetime as dt, urllib.request, concurrent.futures as cf
 
@@ -42,7 +42,7 @@ for v in kev:
 with open(ROOT / "results/tables/probe03_kev_lag_records.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f); w.writerow(["cve", "date_published", "kev_date_added", "lag_days", "cna", "cna_cvss_now"]); w.writerows(sorted(recs))
 
-bins = [("ก่อนหรือวันเดียวกับเผยแพร่ (<=0)", -10**9, 0), ("1-7", 1, 7), ("8-30", 8, 30), ("31-90", 31, 90), ("91-365", 91, 365), (">365", 366, 10**9)]
+bins = [("on or before publication (<=0)", -10**9, 0), ("1-7", 1, 7), ("8-30", 8, 30), ("31-90", 31, 90), ("91-365", 91, 365), (">365", 366, 10**9)]
 out = ROOT / "results/tables/probe03_kev_lag.csv"
 with open(out, "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f); w.writerow(["year_added", "n"] + [b[0] for b in bins])

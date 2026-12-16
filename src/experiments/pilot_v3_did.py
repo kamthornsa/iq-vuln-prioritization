@@ -1,16 +1,17 @@
-"""Pilot รุ่น 3 ขั้น DiD: เทียบกลุ่ม CVE ที่พึ่ง NVD กับกลุ่มที่ CNA ให้คะแนนเอง ก่อนและหลัง NVD ชะลอ
+"""Difference-in-differences (test T3): CVEs that depend on the NVD against CVEs scored by their CNA, before and after the NVD slowdown.
 
-กลุ่ม treated  = CVE ที่ไม่มีคะแนนจาก CNA ณ เวลาตัดสินใจ (ต้องพึ่งคะแนน NVD หรือ CISA ADP)
-กลุ่ม control  = CVE ที่มีคะแนนจาก CNA ณ เวลาตัดสินใจ
-ผลลัพธ์       = ความน่าจะเป็นที่ label บวกถูกเลือก ภายใต้งบแบบสัดส่วนของ |V_t| (--pct)
-DiD           = (post - pre ของ treated) - (post - pre ของ control)   คาดว่าเป็นลบสำหรับนโยบาย CVSS, ใกล้ศูนย์สำหรับ EPSS (placebo)
-นโยบาย        B1_nvd, B1_nc (NVD -> CNA ไม่ใช้ ADP), B1_any (NVD -> CNA -> ADP), B2_epss
-ส่วนที่ 2      coverage แยกช่วงตามรุ่นของ EPSS (pre, post ของแต่ละรุ่น) เพื่อตรวจว่าการลดลงของ EPSS มาจากรุ่นหรือจาก label
---label       kev | vulncheck | vc_in_cisa (วันที่ของ VulnCheck เฉพาะ CVE ที่อยู่ใน CISA KEV) | vc_not_cisa
-กติกาอื่นเหมือน pilot_v3_preext.py (D10, D12, D16); ช่วงความเชื่อมั่น = cluster bootstrap ระดับ CVE
+treated   = CVEs without a CNA score at decision time (they depend on an NVD or CISA ADP score)
+control   = CVEs with a CNA score at decision time
+outcome   = probability that a positive is selected under a budget proportional to |V_t| (--pct)
+DiD       = (post - pre of treated) - (post - pre of control); expected negative for CVSS policies and near zero for EPSS (placebo)
+policies  = B1_nvd, B1_nc (NVD -> CNA, no ADP), B1_any (NVD -> CNA -> ADP), B2_epss
+part 2    = coverage by EPSS model version (pre, and post under each model)
+--label   = kev | vulncheck | vc_in_cisa (VulnCheck dates, only CVEs also in CISA KEV) | vc_not_cisa
+Other rules as in pilot_v3_preext.py; intervals from a cluster bootstrap over CVEs.
+The file name keeps the prefix "pilot" from the development history; run_final.py calls this script for the final run.
 
-ผล: results/tables/pilot_v3_did_<label>.csv
-ใช้: python3 src/experiments/pilot_v3_did.py --split 2024-02-15 --boot 2000 --seed 20261214 --pct 1 5 --label kev
+Output: results/tables/pilot_v3_did_<label>.csv
+Usage:  python3 src/experiments/pilot_v3_did.py --split 2024-02-15 --boot 2000 --seed 20261214 --pct 1 5 --label kev
 """
 import argparse, collections, csv, gzip, json, pathlib, re, datetime as dt
 import numpy as np
@@ -18,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ap = argparse.ArgumentParser(); ap.add_argument("--split", required=True); ap.add_argument("--boot", type=int, default=2000)
 ap.add_argument("--seed", type=int, default=20261214); ap.add_argument("--pct", type=float, nargs="+", default=[1, 5]); ap.add_argument("--H", type=int, default=90)
 ap.add_argument("--label", choices=["kev", "vulncheck", "vc_in_cisa", "vc_not_cisa"], default="kev")
-ap.add_argument("--tag", default=""); ap.add_argument("--dump", default=""); a = ap.parse_args()   # --dump: เก็บ bootstrap replicate ของ DiD เป็น .npz
+ap.add_argument("--tag", default=""); ap.add_argument("--dump", default=""); a = ap.parse_args()   # --dump: save the bootstrap replicates of the DiD as .npz
 cfg = (ROOT / "config/params.yaml").read_text(encoding="utf-8").split("\npilot:")[1]
 g = lambda k: re.search(rf"^\s+{k}:\s*([^\s#]+)", cfg, re.M).group(1)
 EXT, START, END = (dt.date.fromisoformat(g(k)) for k in ("pre_extension_start", "start", "end")); SPLIT = dt.date.fromisoformat(a.split); H = a.H
@@ -34,7 +35,7 @@ if a.label != "kev":
 fl = lambda s: float(s) if s else None
 first = lambda *xs: next((x for x in xs if x is not None), None)
 POL = ["B1_nvd", "B1_nc", "B1_any", "B2_epss"]; KL = [f"p{p:g}" for p in a.pct]
-rows, t = [], EXT        # แถวละหนึ่ง label บวก: (cve, period, segment, group, [ค่าต่อ policy x งบ])
+rows, t = [], EXT        # one row per positive: (cve, period, segment, group, [value per policy x budget])
 while t <= END:
     f = ROOT / ("data/interim/nvd_states_hist" if t < START else "data/interim/nvd_states_v2") / f"{t}.csv"
     epss, model = {}, ""

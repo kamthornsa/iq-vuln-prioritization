@@ -1,176 +1,176 @@
 period,k,contrast,value,lo,hi
 all,k50,real - random (same rate),0.0137,0.0071,0.0212
-all,k50,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0034,0.0012,0.0058
-all,k50,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0103,0.0044,0.0173
+all,k50,age-matched random - random  [explained by age],0.0034,0.0012,0.0058
+all,k50,real - age-matched random  [not explained by age],0.0103,0.0044,0.0173
 all,k50,regret(val_real) - regret(any_real),-0.0134,-0.0387,0.0076
 all,k50,regret(nvd_real) - regret(val_real)  [T7],0.0474,0.0232,0.076
 all,k100,real - random (same rate),0.0192,0.011,0.0278
-all,k100,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0049,0.0023,0.0077
-all,k100,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0143,0.0067,0.0224
+all,k100,age-matched random - random  [explained by age],0.0049,0.0023,0.0077
+all,k100,real - age-matched random  [not explained by age],0.0143,0.0067,0.0224
 all,k100,regret(val_real) - regret(any_real),-0.0239,-0.0488,-0.005
 all,k100,regret(nvd_real) - regret(val_real)  [T7],0.0733,0.0382,0.1136
 all,k250,real - random (same rate),0.0287,0.0095,0.0467
-all,k250,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0098,0.0059,0.0142
-all,k250,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0189,0.0,0.0365
+all,k250,age-matched random - random  [explained by age],0.0098,0.0059,0.0142
+all,k250,real - age-matched random  [not explained by age],0.0189,0.0,0.0365
 all,k250,regret(val_real) - regret(any_real),-0.0247,-0.0494,-0.004
 all,k250,regret(nvd_real) - regret(val_real)  [T7],0.0866,0.0428,0.1343
 all,k500,real - random (same rate),0.0488,0.0167,0.0782
-all,k500,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0151,0.009,0.0217
-all,k500,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0337,0.0025,0.063
+all,k500,age-matched random - random  [explained by age],0.0151,0.009,0.0217
+all,k500,real - age-matched random  [not explained by age],0.0337,0.0025,0.063
 all,k500,regret(val_real) - regret(any_real),-0.02,-0.0525,0.0099
 all,k500,regret(nvd_real) - regret(val_real)  [T7],0.1168,0.0624,0.1732
 all,k1000,real - random (same rate),0.0456,0.0036,0.0846
-all,k1000,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0208,0.0128,0.029
-all,k1000,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0248,-0.0162,0.0634
+all,k1000,age-matched random - random  [explained by age],0.0208,0.0128,0.029
+all,k1000,real - age-matched random  [not explained by age],0.0248,-0.0162,0.0634
 all,k1000,regret(val_real) - regret(any_real),-0.0076,-0.0582,0.0404
 all,k1000,regret(nvd_real) - regret(val_real)  [T7],0.1846,0.1112,0.2609
 all,p1,real - random (same rate),0.0188,0.0054,0.031
-all,p1,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0062,0.0035,0.0092
-all,p1,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0126,0.0001,0.0239
+all,p1,age-matched random - random  [explained by age],0.0062,0.0035,0.0092
+all,p1,real - age-matched random  [not explained by age],0.0126,0.0001,0.0239
 all,p1,regret(val_real) - regret(any_real),-0.0265,-0.0512,-0.0069
 all,p1,regret(nvd_real) - regret(val_real)  [T7],0.0752,0.0351,0.1203
 all,p5,real - random (same rate),0.0444,0.01,0.0771
-all,p5,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0162,0.0103,0.0224
-all,p5,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0283,-0.0067,0.0605
+all,p5,age-matched random - random  [explained by age],0.0162,0.0103,0.0224
+all,p5,real - age-matched random  [not explained by age],0.0283,-0.0067,0.0605
 all,p5,regret(val_real) - regret(any_real),-0.0128,-0.0481,0.0199
 all,p5,regret(nvd_real) - regret(val_real)  [T7],0.1395,0.0814,0.1991
 pre,k50,real - random (same rate),-0.0059,-0.0244,0.006
-pre,k50,age-matched random - random  [ส่วนที่อายุอธิบาย],-0.0026,-0.0124,0.0037
-pre,k50,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],-0.0033,-0.0122,0.0032
+pre,k50,age-matched random - random  [explained by age],-0.0026,-0.0124,0.0037
+pre,k50,real - age-matched random  [not explained by age],-0.0033,-0.0122,0.0032
 pre,k50,regret(val_real) - regret(any_real),-0.0499,-0.1371,0.0035
 pre,k50,regret(nvd_real) - regret(val_real)  [T7],0.0522,-0.0015,0.1454
 pre,k100,real - random (same rate),-0.0033,-0.0224,0.0133
-pre,k100,age-matched random - random  [ส่วนที่อายุอธิบาย],-0.0007,-0.0111,0.0082
-pre,k100,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],-0.0027,-0.0124,0.0077
+pre,k100,age-matched random - random  [explained by age],-0.0007,-0.0111,0.0082
+pre,k100,real - age-matched random  [not explained by age],-0.0027,-0.0124,0.0077
 pre,k100,regret(val_real) - regret(any_real),-0.0459,-0.1306,0.0057
 pre,k100,regret(nvd_real) - regret(val_real)  [T7],0.0518,-0.0021,0.1436
 pre,k250,real - random (same rate),0.0045,-0.0203,0.0362
-pre,k250,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0051,-0.0086,0.0229
-pre,k250,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],-0.0006,-0.0165,0.0235
+pre,k250,age-matched random - random  [explained by age],0.0051,-0.0086,0.0229
+pre,k250,real - age-matched random  [not explained by age],-0.0006,-0.0165,0.0235
 pre,k250,regret(val_real) - regret(any_real),-0.0341,-0.1167,0.0162
 pre,k250,regret(nvd_real) - regret(val_real)  [T7],0.0504,-0.0083,0.1445
 pre,k500,real - random (same rate),0.0175,-0.0245,0.0795
-pre,k500,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0147,-0.0081,0.0482
-pre,k500,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0028,-0.0284,0.0505
+pre,k500,age-matched random - random  [explained by age],0.0147,-0.0081,0.0482
+pre,k500,real - age-matched random  [not explained by age],0.0028,-0.0284,0.0505
 pre,k500,regret(val_real) - regret(any_real),-0.0143,-0.0941,0.0406
 pre,k500,regret(nvd_real) - regret(val_real)  [T7],0.0481,-0.0244,0.1577
 pre,k1000,real - random (same rate),0.0387,-0.0367,0.145
-pre,k1000,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0331,-0.0056,0.0952
-pre,k1000,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0056,-0.0498,0.0906
+pre,k1000,age-matched random - random  [explained by age],0.0331,-0.0056,0.0952
+pre,k1000,real - age-matched random  [not explained by age],0.0056,-0.0498,0.0906
 pre,k1000,regret(val_real) - regret(any_real),0.0195,-0.0667,0.1012
 pre,k1000,regret(nvd_real) - regret(val_real)  [T7],0.0633,-0.0321,0.2027
 pre,p1,real - random (same rate),-0.0048,-0.0235,0.009
-pre,p1,age-matched random - random  [ส่วนที่อายุอธิบาย],-0.0018,-0.0121,0.0056
-pre,p1,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],-0.0031,-0.0119,0.0049
+pre,p1,age-matched random - random  [explained by age],-0.0018,-0.0121,0.0056
+pre,p1,real - age-matched random  [not explained by age],-0.0031,-0.0119,0.0049
 pre,p1,regret(val_real) - regret(any_real),-0.0481,-0.1324,0.0046
 pre,p1,regret(nvd_real) - regret(val_real)  [T7],0.0519,-0.0015,0.1433
 pre,p5,real - random (same rate),0.0099,-0.0218,0.055
-pre,p5,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0092,-0.0079,0.0347
-pre,p5,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0007,-0.0209,0.0347
+pre,p5,age-matched random - random  [explained by age],0.0092,-0.0079,0.0347
+pre,p5,real - age-matched random  [not explained by age],0.0007,-0.0209,0.0347
 pre,p5,regret(val_real) - regret(any_real),-0.0252,-0.1088,0.0257
 pre,p5,regret(nvd_real) - regret(val_real)  [T7],0.0489,-0.0159,0.1523
 y2024,k50,real - random (same rate),0.005,-0.003,0.0121
-y2024,k50,age-matched random - random  [ส่วนที่อายุอธิบาย],-0.0001,-0.0023,0.0024
-y2024,k50,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0051,-0.0024,0.0117
+y2024,k50,age-matched random - random  [explained by age],-0.0001,-0.0023,0.0024
+y2024,k50,real - age-matched random  [not explained by age],0.0051,-0.0024,0.0117
 y2024,k50,regret(val_real) - regret(any_real),-0.0253,-0.0742,0.0028
 y2024,k50,regret(nvd_real) - regret(val_real)  [T7],0.0188,-0.012,0.0693
 y2024,k100,real - random (same rate),0.0153,0.0026,0.0278
-y2024,k100,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0002,-0.004,0.0047
-y2024,k100,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0151,0.0034,0.0267
+y2024,k100,age-matched random - random  [explained by age],0.0002,-0.004,0.0047
+y2024,k100,real - age-matched random  [not explained by age],0.0151,0.0034,0.0267
 y2024,k100,regret(val_real) - regret(any_real),-0.0163,-0.0645,0.0135
 y2024,k100,regret(nvd_real) - regret(val_real)  [T7],0.0186,-0.0151,0.0703
 y2024,k250,real - random (same rate),0.0154,-0.0349,0.061
-y2024,k250,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0019,-0.0075,0.0124
-y2024,k250,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0135,-0.0339,0.0544
+y2024,k250,age-matched random - random  [explained by age],0.0019,-0.0075,0.0124
+y2024,k250,real - age-matched random  [not explained by age],0.0135,-0.0339,0.0544
 y2024,k250,regret(val_real) - regret(any_real),-0.0132,-0.0657,0.0313
 y2024,k250,regret(nvd_real) - regret(val_real)  [T7],0.0295,-0.0389,0.1021
 y2024,k500,real - random (same rate),0.0411,-0.0437,0.1169
-y2024,k500,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0066,-0.0104,0.0259
-y2024,k500,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0346,-0.049,0.1056
+y2024,k500,age-matched random - random  [explained by age],0.0066,-0.0104,0.0259
+y2024,k500,real - age-matched random  [not explained by age],0.0346,-0.049,0.1056
 y2024,k500,regret(val_real) - regret(any_real),-0.0085,-0.0982,0.0745
 y2024,k500,regret(nvd_real) - regret(val_real)  [T7],0.0759,-0.0462,0.1991
 y2024,k1000,real - random (same rate),0.0333,-0.068,0.1295
-y2024,k1000,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0066,-0.0167,0.0309
-y2024,k1000,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0267,-0.0705,0.1156
+y2024,k1000,age-matched random - random  [explained by age],0.0066,-0.0167,0.0309
+y2024,k1000,real - age-matched random  [not explained by age],0.0267,-0.0705,0.1156
 y2024,k1000,regret(val_real) - regret(any_real),-0.0373,-0.1866,0.1042
 y2024,k1000,regret(nvd_real) - regret(val_real)  [T7],0.2157,0.031,0.3981
 y2024,p1,real - random (same rate),0.014,0.002,0.0257
-y2024,p1,age-matched random - random  [ส่วนที่อายุอธิบาย],-0.0001,-0.0041,0.0041
-y2024,p1,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0142,0.0031,0.0249
+y2024,p1,age-matched random - random  [explained by age],-0.0001,-0.0041,0.0041
+y2024,p1,real - age-matched random  [not explained by age],0.0142,0.0031,0.0249
 y2024,p1,regret(val_real) - regret(any_real),-0.0185,-0.0671,0.0111
 y2024,p1,regret(nvd_real) - regret(val_real)  [T7],0.0208,-0.0123,0.0705
 y2024,p5,real - random (same rate),0.0351,-0.0477,0.1084
-y2024,p5,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0036,-0.0113,0.0205
-y2024,p5,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0315,-0.0515,0.0999
+y2024,p5,age-matched random - random  [explained by age],0.0036,-0.0113,0.0205
+y2024,p5,real - age-matched random  [not explained by age],0.0315,-0.0515,0.0999
 y2024,p5,regret(val_real) - regret(any_real),-0.0208,-0.1217,0.063
 y2024,p5,regret(nvd_real) - regret(val_real)  [T7],0.0883,-0.0317,0.2143
 y2025,k50,real - random (same rate),0.0168,0.0042,0.0317
-y2025,k50,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0047,0.0014,0.0084
-y2025,k50,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0122,0.0002,0.0267
+y2025,k50,age-matched random - random  [explained by age],0.0047,0.0014,0.0084
+y2025,k50,real - age-matched random  [not explained by age],0.0122,0.0002,0.0267
 y2025,k50,regret(val_real) - regret(any_real),-0.0102,-0.0709,0.0416
 y2025,k50,regret(nvd_real) - regret(val_real)  [T7],0.0698,0.0163,0.1367
 y2025,k100,real - random (same rate),0.0216,0.0054,0.038
-y2025,k100,age-matched random - random  [ส่วนที่อายุอธิบาย],0.007,0.003,0.0114
-y2025,k100,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0147,-0.001,0.0311
+y2025,k100,age-matched random - random  [explained by age],0.007,0.003,0.0114
+y2025,k100,real - age-matched random  [not explained by age],0.0147,-0.001,0.0311
 y2025,k100,regret(val_real) - regret(any_real),-0.0397,-0.1005,0.0049
 y2025,k100,regret(nvd_real) - regret(val_real)  [T7],0.1128,0.0355,0.2051
 y2025,k250,real - random (same rate),0.0307,0.0018,0.0572
-y2025,k250,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0123,0.0058,0.0202
-y2025,k250,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0183,-0.0096,0.0439
+y2025,k250,age-matched random - random  [explained by age],0.0123,0.0058,0.0202
+y2025,k250,real - age-matched random  [not explained by age],0.0183,-0.0096,0.0439
 y2025,k250,regret(val_real) - regret(any_real),-0.0432,-0.1003,0.0009
 y2025,k250,regret(nvd_real) - regret(val_real)  [T7],0.1312,0.0504,0.2234
 y2025,k500,real - random (same rate),0.0625,0.0223,0.0982
-y2025,k500,age-matched random - random  [ส่วนที่อายุอธิบาย],0.018,0.0094,0.0276
-y2025,k500,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0445,0.0049,0.0797
+y2025,k500,age-matched random - random  [explained by age],0.018,0.0094,0.0276
+y2025,k500,real - age-matched random  [not explained by age],0.0445,0.0049,0.0797
 y2025,k500,regret(val_real) - regret(any_real),-0.0493,-0.1124,0.007
 y2025,k500,regret(nvd_real) - regret(val_real)  [T7],0.1791,0.0907,0.2754
 y2025,k1000,real - random (same rate),0.0855,0.0312,0.1319
-y2025,k1000,age-matched random - random  [ส่วนที่อายุอธิบาย],0.025,0.0148,0.0361
-y2025,k1000,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0605,0.0053,0.1078
+y2025,k1000,age-matched random - random  [explained by age],0.025,0.0148,0.0361
+y2025,k1000,real - age-matched random  [not explained by age],0.0605,0.0053,0.1078
 y2025,k1000,regret(val_real) - regret(any_real),-0.0394,-0.1262,0.0418
 y2025,k1000,regret(nvd_real) - regret(val_real)  [T7],0.2463,0.1362,0.3671
 y2025,p1,real - random (same rate),0.0234,0.0063,0.0409
-y2025,p1,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0077,0.0035,0.0127
-y2025,p1,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0157,-0.0009,0.0329
+y2025,p1,age-matched random - random  [explained by age],0.0077,0.0035,0.0127
+y2025,p1,real - age-matched random  [not explained by age],0.0157,-0.0009,0.0329
 y2025,p1,regret(val_real) - regret(any_real),-0.0395,-0.0992,0.0052
 y2025,p1,regret(nvd_real) - regret(val_real)  [T7],0.1143,0.0365,0.2065
 y2025,p5,real - random (same rate),0.0626,0.0199,0.0999
-y2025,p5,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0186,0.0099,0.0286
-y2025,p5,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0441,0.0032,0.0813
+y2025,p5,age-matched random - random  [explained by age],0.0186,0.0099,0.0286
+y2025,p5,real - age-matched random  [not explained by age],0.0441,0.0032,0.0813
 y2025,p5,regret(val_real) - regret(any_real),-0.0487,-0.1145,0.0108
 y2025,p5,regret(nvd_real) - regret(val_real)  [T7],0.1921,0.1023,0.295
 y2026,k50,real - random (same rate),0.0196,0.0083,0.0333
-y2026,k50,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0053,0.0008,0.0107
-y2026,k50,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0142,0.0052,0.0258
+y2026,k50,age-matched random - random  [explained by age],0.0053,0.0008,0.0107
+y2026,k50,real - age-matched random  [not explained by age],0.0142,0.0052,0.0258
 y2026,k50,regret(val_real) - regret(any_real),-0.0023,-0.0074,0.0017
 y2026,k50,regret(nvd_real) - regret(val_real)  [T7],0.0416,0.0182,0.0713
 y2026,k100,real - random (same rate),0.0234,0.0092,0.0391
-y2026,k100,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0068,0.0022,0.0125
-y2026,k100,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0166,0.0038,0.0304
+y2026,k100,age-matched random - random  [explained by age],0.0068,0.0022,0.0125
+y2026,k100,real - age-matched random  [not explained by age],0.0166,0.0038,0.0304
 y2026,k100,regret(val_real) - regret(any_real),-0.0082,-0.0184,-0.0004
 y2026,k100,regret(nvd_real) - regret(val_real)  [T7],0.0714,0.0278,0.1243
 y2026,k250,real - random (same rate),0.0397,0.0039,0.0698
-y2026,k250,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0132,0.0068,0.0205
-y2026,k250,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0265,-0.0093,0.0563
+y2026,k250,age-matched random - random  [explained by age],0.0132,0.0068,0.0205
+y2026,k250,real - age-matched random  [not explained by age],0.0265,-0.0093,0.0563
 y2026,k250,regret(val_real) - regret(any_real),-0.011,-0.027,0.0017
 y2026,k250,regret(nvd_real) - regret(val_real)  [T7],0.0834,0.0151,0.1612
 y2026,k500,real - random (same rate),0.0453,-0.017,0.0987
-y2026,k500,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0178,0.0094,0.0275
-y2026,k500,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0274,-0.036,0.0828
+y2026,k500,age-matched random - random  [explained by age],0.0178,0.0094,0.0275
+y2026,k500,real - age-matched random  [not explained by age],0.0274,-0.036,0.0828
 y2026,k500,regret(val_real) - regret(any_real),0.0024,-0.019,0.0236
 y2026,k500,regret(nvd_real) - regret(val_real)  [T7],0.0904,0.0034,0.1827
 y2026,k1000,real - random (same rate),0.0128,-0.0688,0.0866
-y2026,k1000,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0234,0.0135,0.0349
-y2026,k1000,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],-0.0106,-0.095,0.0639
+y2026,k1000,age-matched random - random  [explained by age],0.0234,0.0135,0.0349
+y2026,k1000,real - age-matched random  [not explained by age],-0.0106,-0.095,0.0639
 y2026,k1000,regret(val_real) - regret(any_real),0.0405,0.0051,0.0863
 y2026,k1000,regret(nvd_real) - regret(val_real)  [T7],0.1212,-0.0042,0.2432
 y2026,p1,real - random (same rate),0.0214,-0.0124,0.0497
-y2026,p1,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0101,0.0047,0.0167
-y2026,p1,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0113,-0.0213,0.0374
+y2026,p1,age-matched random - random  [explained by age],0.0101,0.0047,0.0167
+y2026,p1,real - age-matched random  [not explained by age],0.0113,-0.0213,0.0374
 y2026,p1,regret(val_real) - regret(any_real),-0.0138,-0.0276,-0.0037
 y2026,p1,regret(nvd_real) - regret(val_real)  [T7],0.0738,0.006,0.152
 y2026,p5,real - random (same rate),0.0377,-0.0409,0.1042
-y2026,p5,age-matched random - random  [ส่วนที่อายุอธิบาย],0.0231,0.0133,0.0343
-y2026,p5,real - age-matched random  [ส่วนที่อายุอธิบายไม่ได้],0.0145,-0.0639,0.0824
+y2026,p5,age-matched random - random  [explained by age],0.0231,0.0133,0.0343
+y2026,p5,real - age-matched random  [not explained by age],0.0145,-0.0639,0.0824
 y2026,p5,regret(val_real) - regret(any_real),0.0327,0.0028,0.0684
 y2026,p5,regret(nvd_real) - regret(val_real)  [T7],0.134,0.0247,0.2387

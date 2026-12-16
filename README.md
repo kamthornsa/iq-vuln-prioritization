@@ -14,7 +14,7 @@ under a fixed remediation budget, and measures how the slowdown of NVD enrichmen
 | `src/collect/` | builds weekly record states from the public inputs |
 | `src/experiments/` | policies, tests, robustness checks, simulation, figures |
 | `results/tables/` | result tables behind the tables and figures of the article |
-| `results/figures/` | Fig. 1 and Fig. 2 |
+| `results/figures/` | Fig. 1 to Fig. 3 |
 | `data/README.md` | where to download the inputs; the inputs themselves are not redistributed |
 
 ## Reproducing the results
@@ -33,6 +33,7 @@ Requirements: Python 3.10 or later with numpy, pandas and matplotlib. Bootstrap:
 | Article | Script | Result table |
 |---|---|---|
 | Completeness over time (Fig. 2) | `pilot_v3_preext.py`, `make_figures.py` | `pilot_v3_weekly.csv` |
+| Main results (Fig. 3) | `make_figures.py` | `pilot_v3_policies_final.csv`, `tie_blocks_summary.csv`, `probe07_epss_topk_robust_final.csv` |
 | Coverage of policies, T1, T2 | `pilot_v3_preext.py` | `pilot_v3_policies_final.csv` |
 | Difference-in-differences, T3 | `pilot_v3_did.py` | `pilot_v3_did_kev_final.csv` |
 | EPSS dependence on NVD analysis, T4, T5 | `probe_epss_topk_robust.py` | `probe07_epss_topk_robust_final.csv` |
@@ -47,9 +48,8 @@ Requirements: Python 3.10 or later with numpy, pandas and matplotlib. Bootstrap:
 
 - The public inputs (NVD, EPSS, CISA KEV): they are available from their publishers.
 - Results computed with VulnCheck KEV as the outcome: withheld until the terms of that source have been checked. The scripts reproduce them for anyone who holds the file (`--label vulncheck`).
-- Earlier pilot scripts are included because the final run calls them; file names beginning with `pilot_` reflect that history.
+- Nothing else is withheld. The scripts `pilot_v3_preext.py` and `pilot_v3_did.py` keep the prefix `pilot_` from the development history; `run_final.py` calls them for the final run. Scripts whose docstring begins with "pilot phase" are exploratory steps that led to the final design; they are kept for transparency and their results are not reported in the article.
 
-Comments and docstrings in several scripts are written in Thai.
 
 ## Licence
 

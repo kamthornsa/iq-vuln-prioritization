@@ -1,13 +1,13 @@
-"""Probe 06: การวิเคราะห์ของ NVD เปลี่ยนโอกาสที่ CVE อยู่ในส่วนบนของอันดับ EPSS หรือไม่
+"""Probe 06 (pilot phase; superseded by probe_epss_topk_robust.py): does an NVD analysis change a CVE's chance of being near the top of the EPSS ranking?
 
-ส่วน A (ไม่ใช้ label, ออกแบบเหมือน probe 05): CVE ที่ยังไม่มีคะแนน NVD ณ t
-   event = ได้คะแนน NVD ใน (t, t+7]; เปรียบเทียบ = ยังไม่ได้ ณ t+7; ภายในเซลล์ (สัปดาห์, กลุ่มอายุ, มีคะแนน CNA หรือไม่)
-   ผลลัพธ์ = การเปลี่ยนของสัดส่วนที่อยู่ใน p% บนสุดของ V_t ตาม EPSS (p = 1, 5) จาก t ถึง t+7
-   effect  = (หลัง - ก่อน ของ event) - (หลัง - ก่อน ของเปรียบเทียบ); CI = bootstrap ระดับสัปดาห์
-ส่วน B (เชิงพรรณนา, ใช้ label): ในหมู่ label บวก (ผลลัพธ์ภายใน 90 วัน) สัดส่วนที่อยู่ใน p% บนสุดของ EPSS
-   แยกตามว่ามีคะแนน NVD ณ เวลาตัดสินใจหรือไม่ กลุ่มอายุ และช่วง/รุ่นของ EPSS      --label kev | vulncheck
-อินพุต: data/interim/nvd_states_v2, data/raw/epss, data/raw/kev (และ vulncheck_kev)   ผล: results/tables/probe06_epss_topk_A.csv, probe06_epss_topk_B_<label>.csv
-ใช้: python3 src/experiments/probe_epss_topk.py --split 2024-02-15 --boot 2000 --seed 20261214 --label kev
+Part A (no outcome label): CVEs without an NVD score at t
+   event = received an NVD score in (t, t+7]; comparison = still without one at t+7; within a cell (week, age group, CNA score present or not)
+   outcome = change in the share inside the top p% of V_t by EPSS (p = 1, 5) from t to t+7
+   effect  = (after - before of events) - (after - before of comparisons); intervals from a bootstrap over weeks
+Part B (descriptive, uses the outcome label): among positives (outcome within 90 days), share inside the top p% by EPSS,
+   by whether an NVD score existed at decision time, age group and EPSS period/model      --label kev | vulncheck
+Input: data/interim/nvd_states_v2, data/raw/epss, data/raw/kev (and vulncheck_kev)   Output: results/tables/probe06_epss_topk_A.csv, probe06_epss_topk_B_<label>.csv
+Usage: python3 src/experiments/probe_epss_topk.py --split 2024-02-15 --boot 2000 --seed 20261214 --label kev
 """
 import argparse, csv, gzip, json, pathlib, re, collections, datetime as dt
 import numpy as np
@@ -59,7 +59,7 @@ def summ(name, sel):
     if not C: return
     wk = sorted({c[0] for c in C}); wi = {w: i for i, w in enumerate(wk)}; idx = np.array([wi[c[0]] for c in C]); n = np.array([c[4] for c in C], float)
     Wb = rng.multinomial(len(wk), np.ones(len(wk)) / len(wk), size=a.boot)[:, idx] * n; res = [name, len(wk), int(n.sum()), int(sum(c[5] for c in C))]
-    for j in (0, 2):      # p1, p5:  คอลัมน์ ev = 6+j (ก่อน), 7+j (หลัง); ct = 10+j, 11+j
+    for j in (0, 2):      # p1, p5: columns ev = 6+j (before), 7+j (after); ct = 10+j, 11+j
         e0, e1, c0, c1 = (np.array([c[k] for c in C]) for k in (6 + j, 7 + j, 10 + j, 11 + j)); d = (e1 - e0) - (c1 - c0)
         b = (Wb * d).sum(1) / Wb.sum(1); lo, hi = np.nanpercentile(b, [2.5, 97.5]); w = lambda x: round(float((n * x).sum() / n.sum()), 4)
         res += [w(e0), w(e1), w(c0), w(c1), w(d), round(lo, 4), round(hi, 4)]

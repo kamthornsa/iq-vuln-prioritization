@@ -1,10 +1,10 @@
-"""รันครั้งสุดท้ายของชุดหลัก: อ่านค่าจากส่วนบนของ config/params.yaml (D19) แล้วเรียกสคริปต์ของการทดสอบ T1 ถึง T7
+"""Final run of the main set: reads the top section of config/params.yaml and calls the scripts of the primary tests T1 to T7.
 
-ลำดับ  1) pilot_v3_preext (T1, T2; label = CISA KEV และ VulnCheck)   2) pilot_v3_did (T3; สอง label)
-       3) probe_epss_topk_robust (T4, T5)                           4) sim_real_missingness (T6, T7)
-ผล    results/tables/*_final*.csv, results/tables/final/sim02_*.csv, bootstrap replicate ใน data/interim/final/*.npz
-หมายเหตุ: สคริปต์ย่อยยังอ่านช่วงเวลาและ H จากส่วน pilot ของ config สคริปต์นี้ตรวจว่าค่าตรงกับส่วนบนก่อนรัน
-ใช้: python3 src/experiments/run_final.py [--only preext did robust sim]
+Order  1) pilot_v3_preext (T1, T2; outcome = CISA KEV and VulnCheck KEV)   2) pilot_v3_did (T3; both outcomes)
+       3) probe_epss_topk_robust (T4, T5)                                   4) sim_real_missingness (T6, T7)
+Output results/tables/*_final*.csv, results/tables/final/sim02_*.csv, bootstrap replicates in data/interim/final/*.npz
+Note:  the called scripts read the study period and H from the pilot section of the config; this script checks that it agrees with the top section before running.
+Usage: python3 src/experiments/run_final.py [--only preext did robust sim]
 """
 import argparse, pathlib, re, subprocess, sys, time
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -14,7 +14,7 @@ g = lambda s, k: re.search(rf"^\s*{k}:\s*([^\s#]+)", s, re.M).group(1)
 START, END, SPLIT = g(top, "start"), g(top, "end"), g(top, "split_date")
 H, PCT, BOOT, SEED = g(top, "horizon_H_days"), g(top, "budget_pct_primary"), g(top, "bootstrap_reps"), g(top, "random_seed")
 PCT2 = re.search(r"budget_pct_secondary:\s*\[([^\]]+)\]", top).group(1).replace(",", " ").split()
-assert g(pil, "pre_extension_start") == START and g(pil, "end") == END and g(top, "candidate_window_W_days") == g(pil, "candidate_window_W_days"), "ค่าใน pilot ไม่ตรงกับส่วนบนของ config"
+assert g(pil, "pre_extension_start") == START and g(pil, "end") == END and g(top, "candidate_window_W_days") == g(pil, "candidate_window_W_days"), "the pilot section of the config does not match the top section"
 assert H == "90" and "90" in re.search(r"horizon_H_days:\s*\[([^\]]+)\]", pil).group(1)
 D = ROOT / "data/interim/final"; D.mkdir(parents=True, exist_ok=True); (ROOT / "results/tables/final").mkdir(parents=True, exist_ok=True)
 E = str(ROOT / "src/experiments"); common = ["--split", SPLIT, "--boot", BOOT, "--seed", SEED]; pct = ["--pct"] + PCT2 + [PCT]
